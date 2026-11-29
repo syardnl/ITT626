@@ -16,6 +16,7 @@ const navigation: Record<Role, { to: string; label: string }[]> = {
         { to: '/manager/complaints', label: 'Complaints' },
         { to: '/manager/technicians', label: 'Technicians' },
         { to: '/manager/recurring', label: 'Recurring problems' },
+        { to: '/manager/health', label: 'Health scores' },
     ],
     technician: [
         { to: '/technician', label: 'Home' },
@@ -29,6 +30,7 @@ const navigation: Record<Role, { to: string; label: string }[]> = {
         { to: '/admin/categories', label: 'Categories' },
         { to: '/admin/sla-targets', label: 'SLA Targets' },
         { to: '/admin/technicians', label: 'Technicians' },
+        { to: '/admin/health', label: 'Health scores' },
         { to: '/admin/audit-logs', label: 'Audit log' },
     ],
 };

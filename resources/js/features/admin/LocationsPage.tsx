@@ -10,7 +10,7 @@ import {
 type ParentKey = number | 'root';
 
 const importanceTone: Record<LocationImportance, string> = {
-    normal: 'bg-slate-100 text-slate-700',
+    normal: 'bg-ink-100 text-ink-700',
     important: 'bg-amber-100 text-amber-900',
     essential: 'bg-red-100 text-red-900',
 };
@@ -22,12 +22,12 @@ function Badge({ className, children }: { className: string; children: string })
 function LocationBadges({ location }: { location: AdminLocation }) {
     return (
         <span className="flex flex-wrap gap-1">
-            <Badge className="bg-blue-50 text-blue-900">{locationTypeLabel[location.type]}</Badge>
+            <Badge className="bg-brand-50 text-brand-900">{locationTypeLabel[location.type]}</Badge>
             {location.type === 'common_area' && (
                 <Badge className={importanceTone[location.importance]}>{location.importance}</Badge>
             )}
             {location.is_shared_area && <Badge className="bg-green-100 text-green-900">Shared Area</Badge>}
-            {!location.active && <Badge className="bg-slate-300 text-slate-900">Inactive</Badge>}
+            {!location.active && <Badge className="bg-ink-300 text-ink-900">Inactive</Badge>}
         </span>
     );
 }
@@ -94,9 +94,9 @@ export function LocationsPage() {
 
     function renderLevel(parent: ParentKey, depth: number) {
         const nodes = children[parent];
-        if (!nodes) return <p className="px-3 py-2 text-sm text-slate-500" style={{ paddingLeft: depth * 20 + 12 }}>Loading…</p>;
+        if (!nodes) return <p className="px-3 py-2 text-sm text-ink-500" style={{ paddingLeft: depth * 20 + 12 }}>Loading…</p>;
         if (nodes.length === 0 && parent === 'root') {
-            return <p className="p-6 text-center text-slate-600">No Locations yet. Add the first Block or Shared Area.</p>;
+            return <p className="p-6 text-center text-ink-600">No Locations yet. Add the first Block or Shared Area.</p>;
         }
 
         return (
@@ -106,17 +106,17 @@ export function LocationsPage() {
                     const isOpen = expanded.has(location.id);
                     return (
                         <li key={location.id} role="treeitem" aria-expanded={hasChildren ? isOpen : undefined} aria-selected={selected?.id === location.id}>
-                            <div className={`flex items-center gap-1 pr-2 ${selected?.id === location.id ? 'bg-blue-50' : ''}`} style={{ paddingLeft: depth * 20 }}>
+                            <div className={`flex items-center gap-1 pr-2 ${selected?.id === location.id ? 'bg-brand-50' : ''}`} style={{ paddingLeft: depth * 20 }}>
                                 <button
                                     type="button" onClick={() => toggle(location)} disabled={!hasChildren}
                                     aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${location.name}`}
-                                    className="flex size-11 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100 focus:outline-2 focus:outline-blue-600 disabled:invisible"
+                                    className="flex size-11 shrink-0 items-center justify-center rounded text-ink-600 hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:invisible"
                                 >
                                     {isOpen ? '▾' : '▸'}
                                 </button>
                                 <button
                                     type="button" onClick={() => setSelected(location)}
-                                    className={`flex min-h-11 flex-1 flex-wrap items-center gap-x-2 gap-y-1 rounded px-2 text-left hover:bg-slate-100 focus:outline-2 focus:outline-blue-600 ${location.active ? '' : 'text-slate-500'}`}
+                                    className={`flex min-h-11 flex-1 flex-wrap items-center gap-x-2 gap-y-1 rounded px-2 text-left hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 ${location.active ? '' : 'text-ink-500'}`}
                                 >
                                     <span className="font-mono text-sm">{location.code}</span>
                                     <span>{location.name}</span>
@@ -140,20 +140,20 @@ export function LocationsPage() {
                 <div className="min-w-60 flex-1">
                     <TextField id="location-search" label="Find a Location by name or code" value={search} onChange={(e) => setSearch(e.target.value)} />
                 </div>
-                <button type="submit" disabled={searching} className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-60">{searching ? 'Finding…' : 'Find'}</button>
+                <button type="submit" disabled={searching} className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60">{searching ? 'Finding…' : 'Find'}</button>
                 {results && (
-                    <button type="button" onClick={() => { setResults(null); setSearch(''); }} className="min-h-11 rounded-md border border-slate-300 px-5 font-medium hover:bg-slate-100 focus:outline-2 focus:outline-blue-600">Clear</button>
+                    <button type="button" onClick={() => { setResults(null); setSearch(''); }} className="min-h-11 rounded-md border border-ink-300 px-5 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Clear</button>
                 )}
             </form>
 
             <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-                <div className="rounded-lg border border-slate-200 bg-white py-2">
+                <div className="rounded-lg border border-ink-200 bg-white py-2">
                     {results ? (
-                        results.length === 0 ? <p className="p-6 text-center text-slate-600">No Locations match “{search}”.</p> : (
+                        results.length === 0 ? <p className="p-6 text-center text-ink-600">No Locations match “{search}”.</p> : (
                             <ul aria-label="Search results">
                                 {results.map((location) => (
                                     <li key={location.id}>
-                                        <button type="button" onClick={() => setSelected(location)} className="flex min-h-11 w-full flex-wrap items-center gap-2 px-3 text-left hover:bg-slate-100 focus:outline-2 focus:outline-blue-600">
+                                        <button type="button" onClick={() => setSelected(location)} className="flex min-h-11 w-full flex-wrap items-center gap-2 px-3 text-left hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">
                                             <span className="font-mono text-sm">{location.code}</span>
                                             <span>{location.name}</span>
                                             <LocationBadges location={location} />
@@ -169,7 +169,7 @@ export function LocationsPage() {
                     {selected ? (
                         <EditLocation key={selected.id} location={selected} onSaved={onEdited} onClose={() => setSelected(null)} />
                     ) : (
-                        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">
+                        <p className="rounded-lg border border-dashed border-ink-300 p-4 text-sm text-ink-600">
                             Select a Location to edit it or add Locations inside it.
                         </p>
                     )}
@@ -222,13 +222,13 @@ function EditLocation({ location, onSaved, onClose }: {
     }
 
     return (
-        <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4" aria-labelledby="edit-location-heading">
+        <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-ink-200 bg-white p-4" aria-labelledby="edit-location-heading">
             <div className="flex items-start justify-between gap-2">
                 <div>
                     <h2 id="edit-location-heading" className="text-lg font-semibold">{location.name}</h2>
                     <LocationBadges location={location} />
                 </div>
-                <button type="button" onClick={onClose} className="min-h-11 rounded-md px-3 text-sm text-slate-600 hover:bg-slate-100 focus:outline-2 focus:outline-blue-600">Close</button>
+                <button type="button" onClick={onClose} className="min-h-11 rounded-md px-3 text-sm text-ink-600 hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Close</button>
             </div>
             {notice && <Alert kind="success">{notice}</Alert>}
             {error && Object.keys(error.errors).length === 0 && <Alert kind="error">{error.message}</Alert>}
@@ -237,12 +237,12 @@ function EditLocation({ location, onSaved, onClose }: {
             {location.type === 'common_area' ? (
                 <ImportanceSelect id="edit-importance" value={importance} onChange={setImportance} error={error?.errors.importance?.[0]} />
             ) : (
-                <p className="text-sm text-slate-600">Importance: normal (only Common Areas carry an importance).</p>
+                <p className="text-sm text-ink-600">Importance: normal (only Common Areas carry an importance).</p>
             )}
             <SubmitButton busy={busy} label="Save changes" busyLabel="Saving…" />
             <button
                 type="button" onClick={toggleActive} disabled={busy}
-                className={`min-h-11 w-full rounded-md border font-medium focus:outline-2 focus:outline-blue-600 disabled:opacity-60 ${location.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
+                className={`min-h-11 w-full rounded-md border font-medium focus:outline-2 focus:outline-brand-600 disabled:opacity-60 ${location.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
             >
                 {location.active ? 'Deactivate' : 'Reactivate'}
             </button>
@@ -265,10 +265,10 @@ function AddLocation({ parent, onAdded }: {
 
     const where = parent ? parent.name : 'the Property';
     if (allowed.length === 0) {
-        return <p className="text-sm text-slate-600">Nothing can be placed inside a {parent ? locationTypeLabel[parent.type] : ''}.</p>;
+        return <p className="text-sm text-ink-600">Nothing can be placed inside a {parent ? locationTypeLabel[parent.type] : ''}.</p>;
     }
     if (parent && !parent.active) {
-        return <p className="text-sm text-slate-600">Reactivate {parent.name} to add Locations inside it.</p>;
+        return <p className="text-sm text-ink-600">Reactivate {parent.name} to add Locations inside it.</p>;
     }
 
     async function onSubmit(event: FormEvent) {
@@ -293,7 +293,7 @@ function AddLocation({ parent, onAdded }: {
     }
 
     return (
-        <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4" aria-labelledby="add-location-heading">
+        <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-ink-200 bg-white p-4" aria-labelledby="add-location-heading">
             <h2 id="add-location-heading" className="text-lg font-semibold">Add inside {where}</h2>
             {notice && <Alert kind="success">{notice}</Alert>}
             {error && Object.keys(error.errors).length === 0 && <Alert kind="error">{error.message}</Alert>}

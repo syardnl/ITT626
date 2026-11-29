@@ -8,10 +8,10 @@ export function MaintenanceRecords({ complaint }: { complaint: ComplaintDetail }
         <section aria-labelledby="records-heading" className="space-y-3">
             <h2 id="records-heading" className="text-lg font-semibold">Maintenance Records</h2>
             {complaint.maintenance_records.map((record) => (
-                <article key={record.id} className="space-y-2 rounded-md border border-slate-200 bg-white p-4">
+                <article key={record.id} className="space-y-2 rounded-md border border-ink-200 bg-white p-4">
                     <h3 className="font-medium">
                         Maintenance Record {record.attempt}
-                        <span className="font-normal text-slate-600">
+                        <span className="font-normal text-ink-600">
                             {' · '}{formatDateTime(record.submitted_at)}{isStaffRecord(record) && ` · ${record.technician.name}`}
                         </span>
                     </h3>
@@ -38,13 +38,13 @@ export function RecordDetails({ record }: { record: MaintenanceRecord | Maintena
             {isStaffRecord(record) && record.expenses.length > 0 && (
                 <table className="w-full text-sm">
                     <caption className="sr-only">Expenses for Maintenance Record {record.attempt}</caption>
-                    <thead><tr className="text-left text-slate-600"><th className="py-1 font-medium">Item</th><th className="py-1 text-right font-medium">Qty</th><th className="py-1 text-right font-medium">RM</th></tr></thead>
+                    <thead><tr className="text-left text-ink-600"><th className="py-1 font-medium">Item</th><th className="py-1 text-right font-medium">Qty</th><th className="py-1 text-right font-medium">RM</th></tr></thead>
                     <tbody>
                         {record.expenses.map((line, index) => (
-                            <tr key={index} className="border-t border-slate-100"><td className="py-1">{line.description}</td><td className="py-1 text-right">{line.quantity}</td><td className="py-1 text-right">{line.amount}</td></tr>
+                            <tr key={index} className="border-t border-ink-100"><td className="py-1">{line.description}</td><td className="py-1 text-right">{line.quantity}</td><td className="py-1 text-right">{line.amount}</td></tr>
                         ))}
                     </tbody>
-                    <tfoot><tr className="border-t border-slate-300 font-medium"><td className="py-1" colSpan={2}>Total</td><td className="py-1 text-right">{record.expense_total}</td></tr></tfoot>
+                    <tfoot><tr className="border-t border-ink-300 font-medium"><td className="py-1" colSpan={2}>Total</td><td className="py-1 text-right">{record.expense_total}</td></tr></tfoot>
                 </table>
             )}
         </>
@@ -63,10 +63,10 @@ export function PhotoGrid({ photos, attempt }: { photos: EvidencePhoto[]; attemp
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {photos.map((photo) => (
                 <li key={photo.id}>
-                    <a href={photo.url} target="_blank" rel="noreferrer" className="block focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">
+                    <a href={photo.url} target="_blank" rel="noreferrer" className="block focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
                         <img src={photo.url} alt={`${photoTypeLabel[photo.type]} photo, Maintenance Record ${attempt}`} loading="lazy" width={photo.width} height={photo.height} className="aspect-square w-full rounded-md object-cover" />
                     </a>
-                    <span className="text-xs text-slate-600">{photoTypeLabel[photo.type]}</span>
+                    <span className="text-xs text-ink-600">{photoTypeLabel[photo.type]}</span>
                 </li>
             ))}
         </ul>

@@ -35,8 +35,8 @@ export function OpenComplaintsHere({ locationId }: { locationId: number }) {
     }
 
     if (error) return <Alert kind="error">{error}</Alert>;
-    if (!complaints) return <p className="text-sm text-slate-600">Checking for Complaints already raised here…</p>;
-    if (complaints.length === 0) return <p className="text-sm text-slate-600">No open Complaints have been raised here yet.</p>;
+    if (!complaints) return <p className="text-sm text-ink-600">Checking for Complaints already raised here…</p>;
+    if (complaints.length === 0) return <p className="text-sm text-ink-600">No open Complaints have been raised here yet.</p>;
 
     return (
         <section aria-labelledby="open-here-heading" className="rounded-md border border-amber-300 bg-amber-50 p-4">
@@ -49,17 +49,17 @@ export function OpenComplaintsHere({ locationId }: { locationId: number }) {
                     <li key={complaint.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-white p-3">
                         <div>
                             <p className="font-medium">{complaint.title}</p>
-                            <p className="text-sm text-slate-600">
+                            <p className="text-sm text-ink-600">
                                 {complaint.reference_no} · {categoryName(complaint.category)} · {complaintStatusLabel[complaint.status]} · {formatDateTime(complaint.created_at)}
                             </p>
                         </div>
                         {complaint.mine ? (
-                            <span className="text-sm text-slate-600">You reported this</span>
+                            <span className="text-sm text-ink-600">You reported this</span>
                         ) : (
                             <button
                                 type="button" onClick={() => toggle(complaint)} disabled={pending === complaint.id}
                                 aria-pressed={complaint.following}
-                                className="min-h-11 rounded-md border border-blue-700 px-4 font-medium text-blue-700 hover:bg-blue-50 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-50"
+                                className="min-h-11 rounded-md border border-brand-700 px-4 font-medium text-brand-700 hover:bg-brand-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-50"
                             >
                                 {complaint.following ? 'Following ✓' : 'Follow'}
                             </button>

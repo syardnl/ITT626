@@ -11,7 +11,7 @@ interface Props {
     controlsFor?: (photo: File, index: number) => ReactNode;
 }
 
-const buttonClass = 'inline-flex min-h-11 cursor-pointer items-center rounded-md border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-600';
+const buttonClass = 'inline-flex min-h-11 cursor-pointer items-center rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600';
 
 /**
  * Up to five photos from the camera or the gallery, with previews. The server re-checks
@@ -35,7 +35,7 @@ export function PhotoPicker({ photos, onChange, error, legend = 'Photos (optiona
     return (
         <fieldset className="space-y-3" aria-describedby="photos-hint">
             <legend className="text-sm font-medium">{legend}</legend>
-            <p id="photos-hint" className="text-sm text-slate-600">
+            <p id="photos-hint" className="text-sm text-ink-600">
                 Up to {photoLimits.count} photos, JPEG, PNG or WebP, {photoLimits.megabytes} MB each. Location data is removed before they are stored.
             </p>
 

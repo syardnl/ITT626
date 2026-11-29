@@ -113,7 +113,7 @@ export function ReportComplaintPage() {
     return (
         <section className="mx-auto max-w-xl">
             <h1 className="text-2xl font-semibold">Report a problem</h1>
-            <p className="mt-1 text-slate-600">Tell the management office what is wrong and where.</p>
+            <p className="mt-1 text-ink-600">Tell the management office what is wrong and where.</p>
 
             <form onSubmit={submit} noValidate className="mt-6 space-y-6">
                 {loadError && <Alert kind="error">{loadError}</Alert>}
@@ -122,7 +122,7 @@ export function ReportComplaintPage() {
                         <Alert kind="error">{Object.keys(error.errors).length ? 'Please check the answers marked below.' : error.message}</Alert>
                     </div>
                 )}
-                <p className="text-sm text-slate-600">Fields marked with an asterisk (*) are required.</p>
+                <p className="text-sm text-ink-600">Fields marked with an asterisk (*) are required.</p>
 
                 <fieldset className="space-y-2" aria-describedby={fieldError('my_unit') ? 'my-unit-error' : undefined}>
                     <legend className="text-sm font-medium">Where is the problem? <Required /></legend>
@@ -176,7 +176,7 @@ export function ReportComplaintPage() {
                         className={`${inputClassName} py-2`}
                     />
                     {fieldError('description') && <p id="description-error" className="text-sm text-red-700">{fieldError('description')}</p>}
-                    <p id="description-hint" className="text-sm text-slate-600">10–3000 characters. When did it start? What have you noticed?</p>
+                    <p id="description-hint" className="text-sm text-ink-600">10–3000 characters. When did it start? What have you noticed?</p>
                 </div>
 
                 <div className="space-y-1">
@@ -197,7 +197,7 @@ export function ReportComplaintPage() {
                     {(Object.keys(urgencyLabel) as Urgency[]).map((value) => (
                         <label key={value} className="flex min-h-11 items-start gap-3 py-1">
                             <input type="radio" name="urgency" className="mt-0.5 size-5 shrink-0" checked={urgency === value} onChange={() => setUrgency(value)} />
-                            <span><span className="font-medium">{urgencyLabel[value]}</span><span className="block text-sm text-slate-600">{urgencyHint[value]}</span></span>
+                            <span><span className="font-medium">{urgencyLabel[value]}</span><span className="block text-sm text-ink-600">{urgencyHint[value]}</span></span>
                         </label>
                     ))}
                     {fieldError('urgency') && <p id="urgency-error" className="text-sm text-red-700">{fieldError('urgency')}</p>}

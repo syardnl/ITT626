@@ -93,17 +93,17 @@ export function OfficeComplaintsPage({ basePath }: { basePath: string }) {
 
             {optionsError && <div className="mt-4"><Alert kind="error">{optionsError}</Alert></div>}
             {error && <div className="mt-4"><Alert kind="error">{error}</Alert></div>}
-            {result && <p className="mt-4 text-sm text-slate-600" role="status">{result.meta.total} Complaints</p>}
+            {result && <p className="mt-4 text-sm text-ink-600" role="status">{result.meta.total} Complaints</p>}
 
-            <ul className="mt-2 divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+            <ul className="mt-2 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
                 {result?.data.map((complaint) => (
                     <li key={complaint.id}>
-                        <Link to={`${basePath}/${complaint.id}`} className="block p-4 hover:bg-slate-50 focus:outline-2 focus:outline-blue-600">
+                        <Link to={`${basePath}/${complaint.id}`} className="block p-4 hover:bg-ink-50 focus:outline-2 focus:outline-brand-600">
                             <p className="flex flex-wrap items-center gap-2 font-medium">
                                 {complaint.title}
                                 {complaint.safety_risk && <span className="rounded bg-red-100 px-2 py-0.5 text-sm font-semibold text-red-800">⚠ Safety risk</span>}
                             </p>
-                            <p className="mt-1 text-sm text-slate-600">
+                            <p className="mt-1 text-sm text-ink-600">
                                 {complaint.reference_no} · {complaint.location.name} · {categoryName(complaint.category)} · {formatDateTime(complaint.created_at)}
                             </p>
                             <p className="mt-1 text-sm">
@@ -117,9 +117,9 @@ export function OfficeComplaintsPage({ basePath }: { basePath: string }) {
 
             {result && result.meta.last_page > 1 && (
                 <nav aria-label="Pages" className="mt-4 flex items-center gap-3">
-                    <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="min-h-11 rounded-md border border-slate-300 px-4 disabled:opacity-50">Previous</button>
+                    <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="min-h-11 rounded-md border border-ink-300 px-4 disabled:opacity-50">Previous</button>
                     <span className="text-sm">Page {result.meta.current_page} of {result.meta.last_page}</span>
-                    <button type="button" disabled={page >= result.meta.last_page} onClick={() => setPage(page + 1)} className="min-h-11 rounded-md border border-slate-300 px-4 disabled:opacity-50">Next</button>
+                    <button type="button" disabled={page >= result.meta.last_page} onClick={() => setPage(page + 1)} className="min-h-11 rounded-md border border-ink-300 px-4 disabled:opacity-50">Next</button>
                 </nav>
             )}
         </section>

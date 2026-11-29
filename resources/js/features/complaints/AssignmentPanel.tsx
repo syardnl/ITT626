@@ -22,21 +22,21 @@ export function AssignmentPanel({ complaint, onChanged }: Props) {
     const canAssign = assignable.includes(complaint.status);
 
     return (
-        <section aria-labelledby="assignment-heading" className="space-y-3 rounded-md border border-slate-200 bg-white p-4">
+        <section aria-labelledby="assignment-heading" className="space-y-3 rounded-md border border-ink-200 bg-white p-4">
             <h2 id="assignment-heading" className="text-lg font-semibold">Technician</h2>
             {current ? (
                 <p>
                     <span className="font-medium">{current.technician.name}</span>
-                    <span className="text-sm text-slate-600"> · assigned {formatDateTime(current.assigned_at)} by {current.assigned_by.name}</span>
+                    <span className="text-sm text-ink-600"> · assigned {formatDateTime(current.assigned_at)} by {current.assigned_by.name}</span>
                 </p>
             ) : (
                 <p className="text-sm">No Technician assigned yet.</p>
             )}
-            {canAssign && !complaint.category && <p className="text-sm text-slate-600">Classify this Complaint before assigning a Technician.</p>}
+            {canAssign && !complaint.category && <p className="text-sm text-ink-600">Classify this Complaint before assigning a Technician.</p>}
             {canAssign && complaint.category && (
                 <button
                     type="button" onClick={() => setOpen(true)}
-                    className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+                    className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                 >
                     {current ? 'Reassign' : 'Assign Technician'}
                 </button>
@@ -108,11 +108,11 @@ function AssignDialog({ complaint, reassigning, onClose, onAssigned }: DialogPro
     return (
         <dialog
             ref={dialog} onClose={onClose} aria-labelledby="assign-heading"
-            className="m-auto w-full max-w-2xl rounded-md p-0 backdrop:bg-slate-900/50"
+            className="m-auto w-full max-w-2xl rounded-md p-0 backdrop:bg-ink-900/50"
         >
             <form onSubmit={submit} noValidate className="max-h-[90vh] space-y-4 overflow-y-auto p-4 sm:p-6">
                 <h2 id="assign-heading" className="text-xl font-semibold">{title}</h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-600">
                     Ranked for {complaint.category?.name} at {complaint.location.name}: Available first, then matching Skill, lightest load and home Block.
                 </p>
 
@@ -162,13 +162,13 @@ function AssignDialog({ complaint, reassigning, onClose, onAssigned }: DialogPro
                 <div className="flex flex-wrap gap-3">
                     <button
                         type="submit" disabled={busy || technicianId === null}
-                        className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-60"
+                        className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60"
                     >
                         {busy ? 'Saving…' : title}
                     </button>
                     <button
                         type="button" onClick={() => dialog.current?.close()}
-                        className="min-h-11 rounded-md border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+                        className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                     >
                         Cancel
                     </button>
@@ -185,16 +185,16 @@ function CandidateCard({ candidate, checked, onChoose }: { candidate: Technician
     return (
         <label
             htmlFor={id}
-            className={`flex gap-3 rounded-md border p-3 ${checked ? 'border-blue-600 ring-2 ring-blue-600' : 'border-slate-200'} ${candidate.current_assignee ? 'opacity-70' : 'cursor-pointer'}`}
+            className={`flex gap-3 rounded-md border p-3 ${checked ? 'border-brand-600 ring-2 ring-brand-600' : 'border-ink-200'} ${candidate.current_assignee ? 'opacity-70' : 'cursor-pointer'}`}
         >
             <input id={id} type="radio" name="technician" className="mt-1 size-5 shrink-0" checked={checked} onChange={onChoose} disabled={candidate.current_assignee} />
             <span className="block space-y-1">
                 <span className="block font-medium">
                     {candidate.rank}. {technician.name}
-                    <span className="font-normal text-slate-600"> · {technicianTypeLabel[technician.type]}{technician.company_name && ` (${technician.company_name})`}</span>
-                    {candidate.current_assignee && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-medium">Currently assigned</span>}
+                    <span className="font-normal text-ink-600"> · {technicianTypeLabel[technician.type]}{technician.company_name && ` (${technician.company_name})`}</span>
+                    {candidate.current_assignee && <span className="ml-2 rounded bg-ink-200 px-2 py-0.5 text-xs font-medium">Currently assigned</span>}
                 </span>
-                <span className="block text-sm text-slate-700">{candidate.reasons.join(' · ')}</span>
+                <span className="block text-sm text-ink-700">{candidate.reasons.join(' · ')}</span>
                 {candidate.warnings.map((warning) => (
                     <span key={warning} className="block text-sm font-medium text-amber-900">⚠ {warning}</span>
                 ))}
@@ -222,7 +222,7 @@ function TextArea({ id, label, value, onChange, error, hint, maxLength }: TextAr
                 aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : `${id}-hint`}
                 className={`${inputClassName} py-2`}
             />
-            {error ? <p id={`${id}-error`} className="text-sm text-red-700">{error}</p> : <p id={`${id}-hint`} className="text-sm text-slate-600">{hint}</p>}
+            {error ? <p id={`${id}-error`} className="text-sm text-red-700">{error}</p> : <p id={`${id}-hint`} className="text-sm text-ink-600">{hint}</p>}
         </div>
     );
 }

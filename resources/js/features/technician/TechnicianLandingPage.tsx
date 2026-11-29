@@ -29,14 +29,14 @@ export function TechnicianLandingPage() {
         <section className="mx-auto max-w-2xl space-y-6">
             <h1 className="text-2xl font-semibold md:text-3xl">Welcome, {account?.name}</h1>
             {error && <Alert kind="error">{error}</Alert>}
-            {!tasks && !error && <p className="text-slate-600">Loading your tasks…</p>}
+            {!tasks && !error && <p className="text-ink-600">Loading your tasks…</p>}
             {tasks && groups.map((group) => (
                 <section key={group.key} aria-labelledby={`tasks-${group.key}`}>
                     <h2 id={`tasks-${group.key}`} className="text-lg font-semibold">
-                        {group.title} <span className="text-base font-normal text-slate-600">({tasks[group.key].length})</span>
+                        {group.title} <span className="text-base font-normal text-ink-600">({tasks[group.key].length})</span>
                     </h2>
                     {tasks[group.key].length === 0
-                        ? <p className="mt-2 text-sm text-slate-600">{group.empty}</p>
+                        ? <p className="mt-2 text-sm text-ink-600">{group.empty}</p>
                         : <TaskList tasks={tasks[group.key]} />}
                 </section>
             ))}
@@ -46,10 +46,10 @@ export function TechnicianLandingPage() {
 
 function TaskList({ tasks }: { tasks: TechnicianTask[] }) {
     return (
-        <ul className="mt-2 divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+        <ul className="mt-2 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
             {tasks.map((task) => (
                 <li key={task.id}>
-                    <Link to={`/technician/complaints/${task.id}`} className="block p-4 hover:bg-slate-50 focus:outline-2 focus:outline-blue-600">
+                    <Link to={`/technician/complaints/${task.id}`} className="block p-4 hover:bg-ink-50 focus:outline-2 focus:outline-brand-600">
                         <p className="font-medium">{task.title}</p>
                         <p className="mt-1 text-sm">
                             <span className={task.priority === 'critical' ? 'font-semibold text-red-800' : task.priority === 'high' ? 'font-semibold text-amber-900' : 'font-medium'}>
@@ -57,7 +57,7 @@ function TaskList({ tasks }: { tasks: TechnicianTask[] }) {
                             </span>
                             {` · ${task.location.name} (${task.location.code})`}
                         </p>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-sm text-ink-600">
                             {task.reference_no} · {complaintStatusLabel[task.status]} · assigned {formatDateTime(task.assigned_at)}
                         </p>
                         {task.sla_status && <p className="mt-2"><SlaBadge status={task.sla_status} /></p>}

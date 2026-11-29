@@ -26,13 +26,13 @@ export function SlaTargetsPage() {
         <section className="space-y-6">
             <div>
                 <h1 className="text-2xl font-semibold md:text-3xl">SLA Targets</h1>
-                <p className="mt-2 text-slate-600">
+                <p className="mt-2 text-ink-600">
                     The time allowed for Response and for Resolution at each Priority, counted in calendar minutes
                     (nights, weekends and holidays included). A change applies to Repair Cycles that start after it.
                 </p>
             </div>
             {loadError && <Alert kind="error">{loadError}</Alert>}
-            {!rules && !loadError && <p role="status" className="text-slate-600">Loading SLA Targets…</p>}
+            {!rules && !loadError && <p role="status" className="text-ink-600">Loading SLA Targets…</p>}
             {rules && (
                 <ul className="grid gap-4 md:grid-cols-2" aria-label="SLA Targets">
                     {rules.map((rule) => <li key={rule.id}><SlaRuleCard rule={rule} onSaved={onSaved} /></li>)}
@@ -78,10 +78,10 @@ function SlaRuleCard({ rule, onSaved }: { rule: SlaRule; onSaved: (rule: SlaRule
     };
 
     return (
-        <form onSubmit={onSubmit} aria-labelledby={`${id}-heading`} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+        <form onSubmit={onSubmit} aria-labelledby={`${id}-heading`} className="space-y-4 rounded-lg border border-ink-200 bg-white p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id={`${id}-heading`} className="text-lg font-semibold">{priorityLabel[rule.priority]}</h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-600">
                     Version {rule.version}{rule.updated_at && ` · changed ${formatDateTime(rule.updated_at)}`}
                 </p>
             </div>

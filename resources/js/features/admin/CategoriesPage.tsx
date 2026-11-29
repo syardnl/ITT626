@@ -26,13 +26,13 @@ export function CategoriesPage() {
         <section className="space-y-6">
             <div>
                 <h1 className="text-2xl font-semibold md:text-3xl">Categories</h1>
-                <p className="mt-2 text-slate-600">
+                <p className="mt-2 text-ink-600">
                     The ten kinds of maintenance problem. Each has one matching Skill that is renamed and deactivated with it.
                     The default priority is shown to Managers as a baseline only.
                 </p>
             </div>
             {loadError && <Alert kind="error">{loadError}</Alert>}
-            {!categories && !loadError && <p role="status" className="text-slate-600">Loading Categories…</p>}
+            {!categories && !loadError && <p role="status" className="text-ink-600">Loading Categories…</p>}
             {categories && (
                 <ul className="grid gap-4 md:grid-cols-2" aria-label="Categories">
                     {categories.map((category) => (
@@ -83,12 +83,12 @@ function CategoryCard({ category, onSaved }: { category: Category; onSaved: (cat
     const priorityError = error?.errors.default_priority?.[0];
 
     return (
-        <form onSubmit={onSubmit} aria-labelledby={`${id}-heading`} className={`space-y-4 rounded-lg border bg-white p-4 ${category.active ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
+        <form onSubmit={onSubmit} aria-labelledby={`${id}-heading`} className={`space-y-4 rounded-lg border bg-white p-4 ${category.active ? 'border-ink-200' : 'border-dashed border-ink-300'}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id={`${id}-heading`} className={`text-lg font-semibold ${category.active ? '' : 'text-slate-500'}`}>{category.name}</h2>
-                {!category.active && <span className="rounded bg-slate-300 px-1.5 py-0.5 text-xs font-medium text-slate-900">Inactive</span>}
+                <h2 id={`${id}-heading`} className={`text-lg font-semibold ${category.active ? '' : 'text-ink-500'}`}>{category.name}</h2>
+                {!category.active && <span className="rounded bg-ink-300 px-1.5 py-0.5 text-xs font-medium text-ink-900">Inactive</span>}
             </div>
-            {category.skill && <p className="text-sm text-slate-600">Skill: {category.skill.name}</p>}
+            {category.skill && <p className="text-sm text-ink-600">Skill: {category.skill.name}</p>}
             {notice && <Alert kind="success">{notice}</Alert>}
             {error && Object.keys(error.errors).length === 0 && <Alert kind="error">{error.message}</Alert>}
             <TextField id={`${id}-name`} label="Name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} error={error?.errors.name?.[0]} />
@@ -106,7 +106,7 @@ function CategoryCard({ category, onSaved }: { category: Category; onSaved: (cat
                 <SubmitButton busy={busy} label="Save changes" busyLabel="Saving…" />
                 <button
                     type="button" onClick={toggleActive} disabled={busy}
-                    className={`min-h-11 rounded-md border font-medium focus:outline-2 focus:outline-blue-600 disabled:opacity-60 ${category.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
+                    className={`min-h-11 rounded-md border font-medium focus:outline-2 focus:outline-brand-600 disabled:opacity-60 ${category.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
                 >
                     {category.active ? 'Deactivate' : 'Reactivate'}
                 </button>

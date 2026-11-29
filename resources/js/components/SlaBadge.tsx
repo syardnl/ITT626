@@ -1,7 +1,7 @@
 import { formatDateTime, type SlaStatus } from '../lib/api';
 
 const look: Record<SlaStatus['state'], { label: string; className: string }> = {
-    on_track: { label: 'On track', className: 'bg-slate-100 text-slate-800' },
+    on_track: { label: 'On track', className: 'bg-ink-100 text-ink-800' },
     due_soon: { label: 'Due soon', className: 'bg-amber-100 text-amber-900' },
     breached: { label: 'SLA breached', className: 'bg-red-100 text-red-800' },
 };

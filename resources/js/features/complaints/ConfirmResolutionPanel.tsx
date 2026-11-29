@@ -69,7 +69,7 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
                                     <h3 className="text-sm font-medium">{label}</h3>
                                     {shown.length > 0
                                         ? <PhotoGrid photos={shown} attempt={record.attempt} />
-                                        : <p className="text-sm text-slate-600">No {label} photos.</p>}
+                                        : <p className="text-sm text-ink-600">No {label} photos.</p>}
                                 </div>
                             );
                         })}
@@ -91,13 +91,13 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
                         />
                         {fieldError('reason')
                             ? <p id="resident-return-reason-error" className="text-sm text-red-700">{fieldError('reason')}</p>
-                            : <p id="resident-return-reason-hint" className="text-sm text-slate-600">The same Technician will come back to look at it.</p>}
+                            : <p id="resident-return-reason-hint" className="text-sm text-ink-600">The same Technician will come back to look at it.</p>}
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <button type="submit" disabled={busy} className="min-h-11 rounded-md bg-amber-700 px-5 font-medium text-white hover:bg-amber-800 focus:outline-2 focus:outline-offset-2 focus:outline-amber-600 disabled:opacity-60">
                             {busy ? 'Sending…' : 'Send it back'}
                         </button>
-                        <button type="button" onClick={() => { setReturning(false); setError(null); }} disabled={busy} className="min-h-11 rounded-md border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-60">
+                        <button type="button" onClick={() => { setReturning(false); setError(null); }} disabled={busy} className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60">
                             Cancel
                         </button>
                     </div>
@@ -108,16 +108,16 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
                         <legend className="text-sm font-medium">How was the repair? (optional)</legend>
                         <div className="mt-1 flex flex-wrap gap-2">
                             {scores.map((value) => (
-                                <label key={value} className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 font-medium focus-within:outline-2 focus-within:outline-blue-600 ${score === value ? 'border-green-700 bg-green-700 text-white' : 'border-slate-300 bg-white hover:bg-slate-50'}`}>
+                                <label key={value} className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 font-medium focus-within:outline-2 focus-within:outline-brand-600 ${score === value ? 'border-green-700 bg-green-700 text-white' : 'border-ink-300 bg-white hover:bg-ink-50'}`}>
                                     <input type="radio" name="rating" value={value} checked={score === value} onChange={() => setScore(value)} className="sr-only" />
                                     {value}<span className="sr-only"> out of 5</span>
                                 </label>
                             ))}
                             {score !== null && (
-                                <button type="button" onClick={() => setScore(null)} className="min-h-11 px-2 text-sm text-blue-700 underline">Clear</button>
+                                <button type="button" onClick={() => setScore(null)} className="min-h-11 px-2 text-sm text-brand-700 underline">Clear</button>
                             )}
                         </div>
-                        <p className="mt-1 text-sm text-slate-600">1 is poor, 5 is excellent. The management office sees your rating; the Technician does not.</p>
+                        <p className="mt-1 text-sm text-ink-600">1 is poor, 5 is excellent. The management office sees your rating; the Technician does not.</p>
                         {fieldError('rating') && <p className="text-sm text-red-700">{fieldError('rating')}</p>}
                     </fieldset>
                     {/* Feedback is kept with the Rating, so it is offered once a score is chosen. */}
@@ -147,7 +147,7 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
 /** The Rating given at confirmation: the reporter's own, or the office reading it. */
 export function RatingGiven({ rating, byYou }: { rating: Rating; byYou: boolean }) {
     return (
-        <section aria-labelledby="rating-heading" className="rounded-md border border-slate-200 bg-white p-4">
+        <section aria-labelledby="rating-heading" className="rounded-md border border-ink-200 bg-white p-4">
             <h2 id="rating-heading" className="text-lg font-semibold">{byYou ? 'Your rating' : 'Resident rating'}</h2>
             <p className="mt-1"><span className="font-medium">{rating.score} out of 5</span> · {formatDateTime(rating.rated_at)}</p>
             {rating.feedback && <p className="mt-1 whitespace-pre-line">{rating.feedback}</p>}

@@ -40,7 +40,7 @@ export function VerifyWorkPanel({ complaint, onChanged }: Props) {
     }
 
     return (
-        <section aria-labelledby="verify-heading" className="space-y-4 rounded-md border border-blue-200 bg-blue-50 p-4">
+        <section aria-labelledby="verify-heading" className="space-y-4 rounded-md border border-brand-200 bg-brand-50 p-4">
             <h2 id="verify-heading" className="text-lg font-semibold">Verify work</h2>
             <p className="text-sm">{record.technician.name} completed Maintenance Record {record.attempt}. Check the repair, then approve it or return it.</p>
 
@@ -49,7 +49,7 @@ export function VerifyWorkPanel({ complaint, onChanged }: Props) {
                     <h3 className="text-sm font-medium">Before</h3>
                     {before.length > 0
                         ? <PhotoGrid photos={before} attempt={record.attempt} />
-                        : <p className="text-sm text-slate-600">No Before photos.</p>}
+                        : <p className="text-sm text-ink-600">No Before photos.</p>}
                 </div>
                 <div>
                     <h3 className="text-sm font-medium">After</h3>
@@ -73,13 +73,13 @@ export function VerifyWorkPanel({ complaint, onChanged }: Props) {
                         />
                         {reasonError
                             ? <p id="return-reason-error" className="text-sm text-red-700">{reasonError}</p>
-                            : <p id="return-reason-hint" className="text-sm text-slate-600">{record.technician.name} sees this. The reporter does not.</p>}
+                            : <p id="return-reason-hint" className="text-sm text-ink-600">{record.technician.name} sees this. The reporter does not.</p>}
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <button type="submit" disabled={busy} className="min-h-11 rounded-md bg-amber-700 px-5 font-medium text-white hover:bg-amber-800 focus:outline-2 focus:outline-offset-2 focus:outline-amber-600 disabled:opacity-60">
                             {busy ? 'Returning…' : `Return to ${record.technician.name}`}
                         </button>
-                        <button type="button" onClick={() => { setReturning(false); setError(null); }} className="min-h-11 rounded-md border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">
+                        <button type="button" onClick={() => { setReturning(false); setError(null); }} className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
                             Cancel
                         </button>
                     </div>

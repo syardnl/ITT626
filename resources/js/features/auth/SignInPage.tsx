@@ -49,11 +49,11 @@ export function SignInPage() {
                 />
                 <SubmitButton busy={submitting} label="Sign in" busyLabel="Signing in…" />
                 <p className="text-sm">
-                    <Link to="/forgot-password" className="font-medium text-blue-700 underline hover:text-blue-900">
+                    <Link to="/forgot-password" className="font-medium text-brand-700 underline hover:text-brand-900">
                         Forgot your password?
                     </Link>
                 </p>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-600">
                     Accounts are created by the management office. Visit the counter if you need one.
                 </p>
             </form>

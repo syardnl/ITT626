@@ -9,7 +9,7 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/main.tsx'])
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="bg-grid text-ink-900 antialiased">
     <div id="root"></div>
 </body>
 </html>

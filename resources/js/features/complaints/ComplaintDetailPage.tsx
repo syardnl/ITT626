@@ -42,7 +42,7 @@ export function ComplaintDetailPage() {
             {justReported && <Alert kind="success">Thank you. Your Complaint {justReported} has been sent to the management office.</Alert>}
 
             <header>
-                <p className="text-sm text-slate-600">{complaint.reference_no}</p>
+                <p className="text-sm text-ink-600">{complaint.reference_no}</p>
                 <h1 className="text-2xl font-semibold">{complaint.title}</h1>
                 <p className="mt-2">
                     <span className="font-medium">{complaintStatusLabel[complaint.status]}</span> · {priorityLabel[complaint.priority]} priority
@@ -51,16 +51,16 @@ export function ComplaintDetailPage() {
                 {complaint.sla_status && <p className="mt-2"><SlaBadge status={complaint.sla_status} /></p>}
             </header>
 
-            <dl className="grid gap-3 rounded-md border border-slate-200 bg-white p-4 sm:grid-cols-2">
-                <div><dt className="text-sm text-slate-600">Location</dt><dd>{complaint.location.name} ({complaint.location.code})</dd></div>
-                <div><dt className="text-sm text-slate-600">Category</dt><dd>{categoryName(complaint.category)}</dd></div>
-                <div><dt className="text-sm text-slate-600">Urgency</dt><dd>{urgencyLabel[complaint.urgency]}</dd></div>
-                <div><dt className="text-sm text-slate-600">Affected</dt><dd>{affectedUnitsLabel[complaint.affected_units]}</dd></div>
-                <div><dt className="text-sm text-slate-600">Essential service down</dt><dd>{complaint.essential_service_down ? 'Yes' : 'No'}</dd></div>
-                <div><dt className="text-sm text-slate-600">Reported</dt><dd>{formatDateTime(complaint.created_at)}</dd></div>
+            <dl className="grid gap-3 rounded-md border border-ink-200 bg-white p-4 sm:grid-cols-2">
+                <div><dt className="text-sm text-ink-600">Location</dt><dd>{complaint.location.name} ({complaint.location.code})</dd></div>
+                <div><dt className="text-sm text-ink-600">Category</dt><dd>{categoryName(complaint.category)}</dd></div>
+                <div><dt className="text-sm text-ink-600">Urgency</dt><dd>{urgencyLabel[complaint.urgency]}</dd></div>
+                <div><dt className="text-sm text-ink-600">Affected</dt><dd>{affectedUnitsLabel[complaint.affected_units]}</dd></div>
+                <div><dt className="text-sm text-ink-600">Essential service down</dt><dd>{complaint.essential_service_down ? 'Yes' : 'No'}</dd></div>
+                <div><dt className="text-sm text-ink-600">Reported</dt><dd>{formatDateTime(complaint.created_at)}</dd></div>
                 {complaint.reporter && (
                     <div className="sm:col-span-2">
-                        <dt className="text-sm text-slate-600">Reported by</dt>
+                        <dt className="text-sm text-ink-600">Reported by</dt>
                         <dd>
                             {complaint.reporter.name}{complaint.reporter.email && ` · ${complaint.reporter.email}`}
                             {complaint.reporter.unit && ` · Unit ${complaint.reporter.unit.code}`}
@@ -94,7 +94,7 @@ export function ComplaintDetailPage() {
                     <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
                         {complaint.evidence.filter((photo) => photo.type === 'report_photo').map((photo, index, reportPhotos) => (
                             <li key={photo.id}>
-                                <a href={photo.url} target="_blank" rel="noreferrer" className="block focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">
+                                <a href={photo.url} target="_blank" rel="noreferrer" className="block focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
                                     <img
                                         src={photo.url} alt={`Photo ${index + 1} of ${reportPhotos.length}`} loading="lazy"
                                         width={photo.width} height={photo.height} className="aspect-square w-full rounded-md object-cover"
@@ -141,28 +141,28 @@ function FollowedComplaint({ complaint }: { complaint: ComplaintSummary }) {
     return (
         <article className="mx-auto max-w-2xl space-y-6">
             <header>
-                <p className="text-sm text-slate-600">{complaint.reference_no} · You are following this Complaint</p>
+                <p className="text-sm text-ink-600">{complaint.reference_no} · You are following this Complaint</p>
                 <h1 className="text-2xl font-semibold">{complaint.title}</h1>
             </header>
 
             {error && <Alert kind="error">{error}</Alert>}
 
-            <dl className="grid gap-3 rounded-md border border-slate-200 bg-white p-4 sm:grid-cols-3">
-                <div><dt className="text-sm text-slate-600">Status</dt><dd className="font-medium">{complaintStatusLabel[complaint.status]}</dd></div>
-                <div><dt className="text-sm text-slate-600">Category</dt><dd>{categoryName(complaint.category)}</dd></div>
-                <div><dt className="text-sm text-slate-600">Reported</dt><dd>{formatDateTime(complaint.created_at)}</dd></div>
+            <dl className="grid gap-3 rounded-md border border-ink-200 bg-white p-4 sm:grid-cols-3">
+                <div><dt className="text-sm text-ink-600">Status</dt><dd className="font-medium">{complaintStatusLabel[complaint.status]}</dd></div>
+                <div><dt className="text-sm text-ink-600">Category</dt><dd>{categoryName(complaint.category)}</dd></div>
+                <div><dt className="text-sm text-ink-600">Reported</dt><dd>{formatDateTime(complaint.created_at)}</dd></div>
             </dl>
 
-            <p className="text-sm text-slate-600">Another Resident reported this, so only its progress is shown here.</p>
+            <p className="text-sm text-ink-600">Another Resident reported this, so only its progress is shown here.</p>
 
             <div className="flex flex-wrap gap-3">
                 <button
                     type="button" onClick={unfollow} disabled={busy}
-                    className="min-h-11 rounded-md border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-50"
+                    className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-50"
                 >
                     {busy ? 'Unfollowing…' : 'Unfollow'}
                 </button>
-                <Link to="/resident/complaints?scope=following" className="inline-flex min-h-11 items-center px-2 text-blue-700 underline">Back to Following</Link>
+                <Link to="/resident/complaints?scope=following" className="inline-flex min-h-11 items-center px-2 text-brand-700 underline">Back to Following</Link>
             </div>
         </article>
     );

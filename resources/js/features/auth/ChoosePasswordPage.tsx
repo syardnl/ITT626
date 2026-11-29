@@ -58,7 +58,7 @@ export function ChoosePasswordPage({ purpose }: { purpose: keyof typeof copy }) 
                 {done ? (
                     <>
                         <Alert kind="success">{done}</Alert>
-                        <Link to="/login" className="inline-flex min-h-11 items-center font-medium text-blue-700 underline hover:text-blue-900">
+                        <Link to="/login" className="inline-flex min-h-11 items-center font-medium text-brand-700 underline hover:text-brand-900">
                             Go to sign in
                         </Link>
                     </>

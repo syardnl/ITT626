@@ -34,7 +34,7 @@ function Badge({ className, children }: { className: string; children: string })
 function StatusBadges({ user }: { user: AdminUser }) {
     return (
         <span className="flex flex-wrap gap-1">
-            {!user.active && <Badge className="bg-slate-300 text-slate-900">Inactive</Badge>}
+            {!user.active && <Badge className="bg-ink-300 text-ink-900">Inactive</Badge>}
             {!user.password_set && <Badge className="bg-amber-100 text-amber-900">Link pending</Badge>}
         </span>
     );
@@ -109,13 +109,13 @@ export function AccountsPage() {
                 <h1 className="text-2xl font-semibold md:text-3xl">Accounts</h1>
                 <button
                     type="button" onClick={() => choose('new')}
-                    className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+                    className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                 >
                     New account
                 </button>
             </div>
 
-            <form onSubmit={onSearch} role="search" aria-label="Filter accounts" className="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+            <form onSubmit={onSearch} role="search" aria-label="Filter accounts" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
                 <div className="lg:col-span-2">
                     <TextField id="filter-q" name="q" label="Name or email" defaultValue={params.get('q') ?? ''} error={error?.errors.q?.[0]} />
                 </div>
@@ -123,8 +123,8 @@ export function AccountsPage() {
                 {select('block', 'Block (Residents)', blocks.map((b) => [String(b.id), b.name]))}
                 {select('active', 'Status', [['1', 'Active'], ['0', 'Inactive']])}
                 <div className="flex gap-2 sm:col-span-2 lg:col-span-5">
-                    <button type="submit" className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">Search</button>
-                    <button type="button" onClick={() => setParams(new URLSearchParams())} className="min-h-11 rounded-md border border-slate-300 px-5 font-medium hover:bg-slate-100 focus:outline-2 focus:outline-blue-600">Clear</button>
+                    <button type="submit" className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">Search</button>
+                    <button type="button" onClick={() => setParams(new URLSearchParams())} className="min-h-11 rounded-md border border-ink-300 px-5 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Clear</button>
                 </div>
             </form>
 
@@ -132,27 +132,27 @@ export function AccountsPage() {
 
             <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
                 <div className="space-y-3">
-                    {loading && <p role="status" className="text-slate-600">Loading accounts…</p>}
+                    {loading && <p role="status" className="text-ink-600">Loading accounts…</p>}
                     {!loading && result && result.data.length === 0 && (
-                        <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600">No accounts match these filters.</p>
+                        <p className="rounded-lg border border-dashed border-ink-300 p-8 text-center text-ink-600">No accounts match these filters.</p>
                     )}
                     {!loading && result && result.data.length > 0 && (
                         <>
-                            <ul aria-label="Accounts" className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+                            <ul aria-label="Accounts" className="divide-y divide-ink-200 rounded-lg border border-ink-200 bg-white">
                                 {result.data.map((user) => {
                                     const isSelected = selected !== 'new' && selected?.id === user.id;
                                     return (
                                         <li key={user.id}>
                                             <button
                                                 type="button" onClick={() => choose(user)} aria-current={isSelected ? 'true' : undefined}
-                                                className={`flex min-h-11 w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-slate-100 focus:outline-2 focus:outline-blue-600 ${isSelected ? 'bg-blue-50' : ''}`}
+                                                className={`flex min-h-11 w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 ${isSelected ? 'bg-brand-50' : ''}`}
                                             >
                                                 <span className="flex flex-wrap items-center gap-2">
-                                                    <span className={`font-medium ${user.active ? '' : 'text-slate-500'}`}>{user.name}</span>
-                                                    <Badge className="bg-blue-50 text-blue-900">{roleLabel[user.role]}</Badge>
+                                                    <span className={`font-medium ${user.active ? '' : 'text-ink-500'}`}>{user.name}</span>
+                                                    <Badge className="bg-brand-50 text-brand-900">{roleLabel[user.role]}</Badge>
                                                     <StatusBadges user={user} />
                                                 </span>
-                                                <span className="text-sm text-slate-600">
+                                                <span className="text-sm text-ink-600">
                                                     {user.email}{user.unit && ` · ${user.unit.code}`}
                                                 </span>
                                             </button>
@@ -161,10 +161,10 @@ export function AccountsPage() {
                                 })}
                             </ul>
                             <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-                                <p className="text-slate-600">Page {result.meta.current_page} of {result.meta.last_page} · {result.meta.total} accounts</p>
+                                <p className="text-ink-600">Page {result.meta.current_page} of {result.meta.last_page} · {result.meta.total} accounts</p>
                                 <div className="flex gap-2">
-                                    <button type="button" disabled={result.meta.current_page <= 1} onClick={() => goToPage(result.meta.current_page - 1)} className="min-h-11 rounded-md border border-slate-300 px-4 font-medium hover:bg-slate-100 focus:outline-2 focus:outline-blue-600 disabled:opacity-50">Previous</button>
-                                    <button type="button" disabled={result.meta.current_page >= result.meta.last_page} onClick={() => goToPage(result.meta.current_page + 1)} className="min-h-11 rounded-md border border-slate-300 px-4 font-medium hover:bg-slate-100 focus:outline-2 focus:outline-blue-600 disabled:opacity-50">Next</button>
+                                    <button type="button" disabled={result.meta.current_page <= 1} onClick={() => goToPage(result.meta.current_page - 1)} className="min-h-11 rounded-md border border-ink-300 px-4 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-50">Previous</button>
+                                    <button type="button" disabled={result.meta.current_page >= result.meta.last_page} onClick={() => goToPage(result.meta.current_page + 1)} className="min-h-11 rounded-md border border-ink-300 px-4 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-50">Next</button>
                                 </div>
                             </nav>
                         </>
@@ -175,7 +175,7 @@ export function AccountsPage() {
                     {selected === 'new' && <AccountForm key="new" units={units} onSaved={onSaved} onClose={() => choose(null)} />}
                     {selected && selected !== 'new' && <AccountForm key={selected.id} user={selected} units={units} initialNotice={flash} onSaved={onSaved} onClose={() => choose(null)} />}
                     {!selected && (
-                        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">
+                        <p className="rounded-lg border border-dashed border-ink-300 p-4 text-sm text-ink-600">
                             Select an account to edit it, or choose “New account”.
                         </p>
                     )}
@@ -276,13 +276,13 @@ function AccountForm({ user, units, initialNotice = null, onSaved, onClose }: {
     );
 
     return (
-        <form onSubmit={onSubmit} aria-labelledby="account-form-heading" className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+        <form onSubmit={onSubmit} aria-labelledby="account-form-heading" className="space-y-4 rounded-lg border border-ink-200 bg-white p-4">
             <div className="flex items-start justify-between gap-2">
                 <div>
                     <h2 id="account-form-heading" className="text-lg font-semibold">{heading}</h2>
                     {user && <StatusBadges user={user} />}
                 </div>
-                <button type="button" onClick={onClose} className="min-h-11 rounded-md px-3 text-sm text-slate-600 hover:bg-slate-100 focus:outline-2 focus:outline-blue-600">Close</button>
+                <button type="button" onClick={onClose} className="min-h-11 rounded-md px-3 text-sm text-ink-600 hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Close</button>
             </div>
             {notice && <Alert kind="success">{notice}</Alert>}
             {error && Object.keys(error.errors).length === 0 && <Alert kind="error">{error.message}</Alert>}
@@ -290,7 +290,7 @@ function AccountForm({ user, units, initialNotice = null, onSaved, onClose }: {
             <TextField id="account-name" label="Name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} error={fieldError('name')} />
             <TextField id="account-email" label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={fieldError('email')} />
             {selectField('account-role', 'role', 'Role', role, (v) => setRole(v as Role), roles.map((r) => [r, roleLabel[r]]))}
-            {isSelf && <p className="text-sm text-slate-600">You cannot change your own role or deactivate your own account.</p>}
+            {isSelf && <p className="text-sm text-ink-600">You cannot change your own role or deactivate your own account.</p>}
 
             {role === 'resident' ? (
                 <>
@@ -300,7 +300,7 @@ function AccountForm({ user, units, initialNotice = null, onSaved, onClose }: {
                         residentTypes.map((t) => [t, residentTypeLabel[t]]), 'Choose a type')}
                 </>
             ) : (
-                <p className="text-sm text-slate-600">Staff accounts are not linked to a Unit.{user?.unit ? ' Saving will unlink the current Unit.' : ''}</p>
+                <p className="text-sm text-ink-600">Staff accounts are not linked to a Unit.{user?.unit ? ' Saving will unlink the current Unit.' : ''}</p>
             )}
 
             <SubmitButton busy={busy} label={user ? 'Save changes' : 'Create account'} busyLabel="Saving…" />
@@ -308,14 +308,14 @@ function AccountForm({ user, units, initialNotice = null, onSaved, onClose }: {
             {user && (
                 <div className="grid gap-2 sm:grid-cols-2">
                     {!user.password_set && user.active && (
-                        <button type="button" onClick={resendInvite} disabled={busy} className="min-h-11 rounded-md border border-slate-300 font-medium hover:bg-slate-100 focus:outline-2 focus:outline-blue-600 disabled:opacity-60">
+                        <button type="button" onClick={resendInvite} disabled={busy} className="min-h-11 rounded-md border border-ink-300 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-60">
                             Resend set-password link
                         </button>
                     )}
                     {!isSelf && (
                         <button
                             type="button" onClick={toggleActive} disabled={busy}
-                            className={`min-h-11 rounded-md border font-medium focus:outline-2 focus:outline-blue-600 disabled:opacity-60 ${user.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
+                            className={`min-h-11 rounded-md border font-medium focus:outline-2 focus:outline-brand-600 disabled:opacity-60 ${user.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
                         >
                             {user.active ? 'Deactivate' : 'Reactivate'}
                         </button>

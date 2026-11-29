@@ -48,13 +48,13 @@ function BeginReview({ complaint, onChanged }: Props) {
     }
 
     return (
-        <section aria-labelledby="review-heading" className="space-y-3 rounded-md border border-blue-200 bg-blue-50 p-4">
+        <section aria-labelledby="review-heading" className="space-y-3 rounded-md border border-brand-200 bg-brand-50 p-4">
             <h2 id="review-heading" className="text-lg font-semibold">Review</h2>
             <p className="text-sm">Nobody has reviewed this Complaint yet. Begin review to confirm its Category and Priority.</p>
             {error && <Alert kind="error">{error.message}{error.status === 409 && ' Reload the page to see the latest.'}</Alert>}
             <button
                 type="button" onClick={begin} disabled={busy}
-                className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-60"
+                className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60"
             >
                 {busy ? 'Starting review…' : 'Begin review'}
             </button>
@@ -112,15 +112,15 @@ function Classification({ complaint, onChanged }: Props) {
     }
 
     return (
-        <section aria-labelledby="classification-heading" className="space-y-4 rounded-md border border-slate-200 bg-white p-4">
+        <section aria-labelledby="classification-heading" className="space-y-4 rounded-md border border-ink-200 bg-white p-4">
             <h2 id="classification-heading" className="text-lg font-semibold">Classification</h2>
 
             <div>
                 <h3 className="text-sm font-medium">Priority Score: {complaint.priority_score} of 100</h3>
                 <dl className="mt-1 grid grid-cols-2 gap-x-4 text-sm sm:grid-cols-3">
                     {(Object.keys(breakdownLabel) as (keyof typeof breakdownLabel)[]).map((input) => (
-                        <div key={input} className="flex justify-between gap-2 border-b border-slate-100 py-1">
-                            <dt className="text-slate-600">{breakdownLabel[input]}</dt>
+                        <div key={input} className="flex justify-between gap-2 border-b border-ink-100 py-1">
+                            <dt className="text-ink-600">{breakdownLabel[input]}</dt>
                             <dd>+{complaint.priority_breakdown[input]}</dd>
                         </div>
                     ))}
@@ -178,7 +178,7 @@ function Classification({ complaint, onChanged }: Props) {
                         />
                         {fieldError('priority_reason')
                             ? <p id="priority-reason-error" className="text-sm text-red-700">{fieldError('priority_reason')}</p>
-                            : <p id="priority-reason-hint" className="text-sm text-slate-600">Required because it differs from the suggested {priorityLabel[complaint.initial_priority]}. Only staff see it.</p>}
+                            : <p id="priority-reason-hint" className="text-sm text-ink-600">Required because it differs from the suggested {priorityLabel[complaint.initial_priority]}. Only staff see it.</p>}
                     </div>
                 )}
 

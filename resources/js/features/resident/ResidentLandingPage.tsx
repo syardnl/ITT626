@@ -126,13 +126,13 @@ export function ResidentLandingPage() {
             <section>
                 <h1 className="text-2xl font-semibold md:text-3xl">Welcome, {account?.name}</h1>
                 {account?.unit && (
-                    <p className="mt-1 text-slate-600">
+                    <p className="mt-1 text-ink-600">
                         Unit {account.unit.code}{block && ` · ${block.name}`}
                     </p>
                 )}
                 <Link
                     to="/resident/complaints/new"
-                    className="mt-5 flex min-h-14 w-full items-center justify-center rounded-lg bg-blue-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 sm:inline-flex sm:w-auto"
+                    className="mt-5 flex min-h-14 w-full items-center justify-center rounded-lg bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 sm:inline-flex sm:w-auto"
                 >
                     Report a problem
                 </Link>
@@ -149,17 +149,17 @@ export function ResidentLandingPage() {
                             <li key={complaint.id}>
                                 <Link
                                     to={`/resident/complaints/${complaint.id}`}
-                                    className="block rounded-lg border border-green-300 bg-green-50 p-4 hover:bg-green-100 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+                                    className="block rounded-lg border border-green-300 bg-green-50 p-4 hover:bg-green-100 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                                 >
                                     <p className="font-medium">{complaint.title}</p>
                                     <p className="mt-1 text-sm">The repair is done. Is the problem fixed? Confirm it or tell us it is not.</p>
-                                    <p className="mt-1 text-sm text-slate-600">{complaint.reference_no} · {complaint.location.name}</p>
+                                    <p className="mt-1 text-sm text-ink-600">{complaint.reference_no} · {complaint.location.name}</p>
                                 </Link>
                             </li>
                         ))}
                     </ul>
                     {awaiting.total > awaiting.complaints.length && (
-                        <Link to="/resident/complaints?status=resolved" className="text-sm font-medium text-blue-700 underline-offset-2 hover:underline">
+                        <Link to="/resident/complaints?status=resolved" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline">
                             See all {awaiting.total} waiting for your answer
                         </Link>
                     )}
@@ -177,17 +177,17 @@ export function ResidentLandingPage() {
             <section aria-labelledby="latest-heading">
                 <div className="flex items-baseline justify-between gap-3">
                     <h2 id="latest-heading" className="text-lg font-semibold">My latest Complaints</h2>
-                    <Link to="/resident/complaints" className="text-sm font-medium text-blue-700 underline-offset-2 hover:underline">See all</Link>
+                    <Link to="/resident/complaints" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline">See all</Link>
                 </div>
-                {!latest && !mineError && <p className="mt-3 text-sm text-slate-600">Loading…</p>}
-                {latest?.length === 0 && <p className="mt-3 text-slate-600">You have not reported any problems yet.</p>}
+                {!latest && !mineError && <p className="mt-3 text-sm text-ink-600">Loading…</p>}
+                {latest?.length === 0 && <p className="mt-3 text-ink-600">You have not reported any problems yet.</p>}
                 {latest && latest.length > 0 && (
-                    <ul className="mt-3 divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+                    <ul className="mt-3 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
                         {latest.map((complaint) => (
                             <li key={complaint.id}>
-                                <Link to={`/resident/complaints/${complaint.id}`} className="block p-4 hover:bg-slate-50 focus:outline-2 focus:outline-blue-600">
+                                <Link to={`/resident/complaints/${complaint.id}`} className="block p-4 hover:bg-ink-50 focus:outline-2 focus:outline-brand-600">
                                     <p className="font-medium">{complaint.title}</p>
-                                    <p className="mt-1 text-sm text-slate-600">
+                                    <p className="mt-1 text-sm text-ink-600">
                                         {complaint.reference_no} · {complaint.location.name} · {formatDateTime(complaint.created_at)}
                                     </p>
                                     <p className="mt-1 text-sm">
@@ -204,19 +204,19 @@ export function ResidentLandingPage() {
             {unitId && overview?.block !== null && (
                 <section aria-labelledby="block-heading">
                     <h2 id="block-heading" className="text-lg font-semibold">Open problems in {block?.name ?? 'my Block'}</h2>
-                    <p className="mt-1 text-sm text-slate-600">Reported at your Block's lifts, corridors and other Common Areas. Problems inside Units are never shown.</p>
+                    <p className="mt-1 text-sm text-ink-600">Reported at your Block's lifts, corridors and other Common Areas. Problems inside Units are never shown.</p>
                     {blockError && <div className="mt-3"><Alert kind="error">{blockError}</Alert></div>}
                     {overview && overview.failed > 0 && (
                         <div className="mt-3"><Alert kind="error">Some Common Areas could not be checked, so this list may be incomplete. Reload the page to try again.</Alert></div>
                     )}
-                    {!blockComplaints && !blockError && <p className="mt-3 text-sm text-slate-600">Loading…</p>}
-                    {blockComplaints?.length === 0 && overview?.failed === 0 && <p className="mt-3 text-slate-600">No open problems in your Block right now.</p>}
+                    {!blockComplaints && !blockError && <p className="mt-3 text-sm text-ink-600">Loading…</p>}
+                    {blockComplaints?.length === 0 && overview?.failed === 0 && <p className="mt-3 text-ink-600">No open problems in your Block right now.</p>}
                     {blockComplaints && blockComplaints.length > 0 && (
-                        <ul className="mt-3 divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+                        <ul className="mt-3 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
                             {blockComplaints.map((complaint) => (
                                 <li key={complaint.id} className="p-4">
                                     <p className="font-medium">{complaint.title}</p>
-                                    <p className="mt-1 text-sm text-slate-600">
+                                    <p className="mt-1 text-sm text-ink-600">
                                         {complaint.place} · {categoryName(complaint.category)} · {formatDateTime(complaint.created_at)}
                                     </p>
                                     <p className="mt-1 text-sm">
@@ -229,7 +229,7 @@ export function ResidentLandingPage() {
                         </ul>
                     )}
                     {overview && overview.notShown > 0 && (
-                        <p className="mt-2 text-sm text-slate-600">
+                        <p className="mt-2 text-sm text-ink-600">
                             {overview.notShown} more open {overview.notShown === 1 ? 'Complaint is' : 'Complaints are'} not listed here.
                         </p>
                     )}
@@ -241,8 +241,8 @@ export function ResidentLandingPage() {
 
 function CountCard({ label, value }: { label: string; value: number | undefined }) {
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <dt className="text-sm text-slate-600">{label}</dt>
+        <div className="rounded-lg border border-ink-200 bg-white p-4">
+            <dt className="text-sm text-ink-600">{label}</dt>
             <dd className="mt-1 text-3xl font-semibold">{value ?? '–'}</dd>
         </div>
     );

@@ -20,7 +20,7 @@ export function SlaDeadlines({ complaint }: { complaint: ComplaintDetail }) {
     const { response_due_at: responseDue, resolution_due_at: resolutionDue } = complaint.sla;
 
     return (
-        <section aria-labelledby="sla-heading" className="rounded-md border border-slate-200 bg-white p-4">
+        <section aria-labelledby="sla-heading" className="rounded-md border border-ink-200 bg-white p-4">
             <h2 id="sla-heading" className="text-lg font-semibold">Target times</h2>
             <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
                 {responseDue && !complaint.reviewed_at && <Milestone label="Review by" due={responseDue} />}
@@ -32,12 +32,12 @@ export function SlaDeadlines({ complaint }: { complaint: ComplaintDetail }) {
 
 function CycleCard({ cycle }: { cycle: RepairCycle }) {
     return (
-        <li className="rounded-md border border-slate-200 bg-white p-4">
+        <li className="rounded-md border border-ink-200 bg-white p-4">
             <p className="font-medium">
-                Cycle {cycle.number} <span className="font-normal text-slate-600">· started {formatDateTime(cycle.started_at)}</span>
+                Cycle {cycle.number} <span className="font-normal text-ink-600">· started {formatDateTime(cycle.started_at)}</span>
             </p>
             {cycle.sla_target && (
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-ink-600">
                     Target (rule version {cycle.sla_target.version}):
                     {cycle.number === 1 && ` response ${minutesLabel(cycle.sla_target.response_minutes)},`} resolution {minutesLabel(cycle.sla_target.resolution_minutes)}
                 </p>
@@ -65,7 +65,7 @@ function Milestone({ label, due, done }: { label: string; due: string; done?: st
 
     return (
         <div>
-            <dt className="text-slate-600">{label}</dt>
+            <dt className="text-ink-600">{label}</dt>
             <dd>
                 due {formatDateTime(due)}
                 {done != null && (

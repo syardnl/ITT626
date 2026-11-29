@@ -20,13 +20,13 @@ export function ComplaintTimeline({ complaintId, timeline, commenting, onComment
     return (
         <section aria-labelledby="timeline-heading">
             <h2 id="timeline-heading" className="text-lg font-semibold">Timeline</h2>
-            <ol className="mt-2 space-y-4 border-l-2 border-slate-200 pl-4">
+            <ol className="mt-2 space-y-4 border-l-2 border-ink-200 pl-4">
                 {timeline.map((entry) => (
                     <li key={`${entry.type}-${entry.id}`}>
                         {entry.type === 'status' ? (
                             <>
                                 <p className="font-medium">{complaintStatusLabel[entry.to_status]}</p>
-                                <p className="text-sm text-slate-600">
+                                <p className="text-sm text-ink-600">
                                     {formatDateTime(entry.at)}
                                     {entry.actor ? ` · ${entry.actor.name}` : entry.to_status === 'closed' && ' · Closed automatically: no answer within 7 days of the repair'}
                                 </p>
@@ -37,7 +37,7 @@ export function ComplaintTimeline({ complaintId, timeline, commenting, onComment
                                 <p className="font-medium">
                                     Classified: {entry.to_category.name} · {priorityLabel[entry.to_priority]} priority
                                 </p>
-                                <p className="text-sm text-slate-600">
+                                <p className="text-sm text-ink-600">
                                     {formatDateTime(entry.at)} · {entry.actor.name}
                                     {entry.from_priority !== entry.to_priority && ` · Priority was ${priorityLabel[entry.from_priority]}`}
                                     {entry.from_category && entry.from_category.id !== entry.to_category.id && ` · Category was ${entry.from_category.name}`}
@@ -49,7 +49,7 @@ export function ComplaintTimeline({ complaintId, timeline, commenting, onComment
                                 <p className="font-medium">
                                     {entry.outcome === 'approved' ? `Work approved (Maintenance Record ${entry.attempt})` : `Work returned to the Technician (Maintenance Record ${entry.attempt})`}
                                 </p>
-                                <p className="text-sm text-slate-600">{formatDateTime(entry.at)} · {entry.actor.name}</p>
+                                <p className="text-sm text-ink-600">{formatDateTime(entry.at)} · {entry.actor.name}</p>
                                 {entry.reason && <p className="text-sm">{entry.reason}</p>}
                             </>
                         ) : entry.type === 'assignment' ? (
@@ -57,14 +57,14 @@ export function ComplaintTimeline({ complaintId, timeline, commenting, onComment
                                 <p className="font-medium">
                                     {entry.previous_technician ? `Reassigned from ${entry.previous_technician.name} to ${entry.technician.name}` : `Assigned to ${entry.technician.name}`}
                                 </p>
-                                <p className="text-sm text-slate-600">{formatDateTime(entry.at)} · {entry.actor.name}</p>
+                                <p className="text-sm text-ink-600">{formatDateTime(entry.at)} · {entry.actor.name}</p>
                                 {entry.reason && <p className="text-sm">{entry.reason}</p>}
                                 {entry.override_reason && <p className="text-sm">Above maximum tasks: {entry.override_reason}</p>}
                             </>
                         ) : (
-                            <div className={`rounded-md p-3 ${entry.visibility === 'internal' ? 'border border-amber-300 bg-amber-50' : 'border border-slate-200 bg-white'}`}>
-                                <p className="text-sm text-slate-600">
-                                    <span className="font-medium text-slate-900">{entry.author.name}</span>
+                            <div className={`rounded-md p-3 ${entry.visibility === 'internal' ? 'border border-amber-300 bg-amber-50' : 'border border-ink-200 bg-white'}`}>
+                                <p className="text-sm text-ink-600">
+                                    <span className="font-medium text-ink-900">{entry.author.name}</span>
                                     {entry.author.role && ` (${roleLabel[entry.author.role]})`} · {formatDateTime(entry.at)}
                                     {entry.visibility === 'internal' && <span className="ml-2 rounded bg-amber-200 px-2 py-0.5 text-xs font-medium text-amber-900">Internal: staff only</span>}
                                 </p>
@@ -114,7 +114,7 @@ function CommentBox({ complaintId, canPostInternal, onCommented }: { complaintId
                     className={`${inputClassName} py-2`}
                 />
                 {bodyError && <p id="comment-error" className="text-sm text-red-700">{bodyError}</p>}
-                <p id="comment-hint" className="text-sm text-slate-600">
+                <p id="comment-hint" className="text-sm text-ink-600">
                     Up to 2000 characters. Comments cannot be edited or deleted{canPostInternal ? '.' : ', and the management office will see this one.'}
                 </p>
             </div>

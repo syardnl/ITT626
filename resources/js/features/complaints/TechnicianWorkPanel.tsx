@@ -37,7 +37,7 @@ export function TechnicianWorkPanel({ complaint, onChanged }: Props) {
     }
 
     return (
-        <section aria-labelledby="work-heading" className="space-y-3 rounded-md border border-blue-200 bg-blue-50 p-4">
+        <section aria-labelledby="work-heading" className="space-y-3 rounded-md border border-brand-200 bg-brand-50 p-4">
             <h2 id="work-heading" className="text-lg font-semibold">Your work</h2>
             {complaint.started_at && <p className="text-sm">You started this work {formatDateTime(complaint.started_at)}.</p>}
             {startable && (
@@ -49,7 +49,7 @@ export function TechnicianWorkPanel({ complaint, onChanged }: Props) {
             {startable && (
                 <button
                     type="button" onClick={start} disabled={busy}
-                    className="min-h-11 rounded-md bg-blue-700 px-5 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 disabled:opacity-60"
+                    className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60"
                 >
                     {busy ? 'Starting…' : 'Start work'}
                 </button>

@@ -35,7 +35,7 @@ export function ForgotPasswordPage() {
                     <Alert kind="success">{sent} The link works once and expires in 60 minutes.</Alert>
                 ) : (
                     <>
-                        <p className="text-slate-600">Enter your account email and we will send you a link to choose a new password.</p>
+                        <p className="text-ink-600">Enter your account email and we will send you a link to choose a new password.</p>
                         {error && !error.errors.email && <Alert kind="error">{error.message}</Alert>}
                         <TextField
                             id="email" label="Email" type="email" autoComplete="username" required
@@ -45,7 +45,7 @@ export function ForgotPasswordPage() {
                     </>
                 )}
                 <p className="text-sm">
-                    <Link to="/login" className="font-medium text-blue-700 underline hover:text-blue-900">Back to sign in</Link>
+                    <Link to="/login" className="font-medium text-brand-700 underline hover:text-brand-900">Back to sign in</Link>
                 </p>
             </form>
         </AuthLayout>

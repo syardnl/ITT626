@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ComplaintCommentController;
 use App\Http\Controllers\Api\ComplaintController;
 use App\Http\Controllers\Api\ComplaintFollowController;
 use App\Http\Controllers\Api\ComplaintWorkflowController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EvidenceController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\LocationTreeController;
@@ -85,6 +86,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/technicians', [TechnicianController::class, 'store']);
         Route::patch('/technicians/{technician}', [TechnicianController::class, 'update'])->whereNumber('technician');
         Route::get('/health', HealthController::class);
+        Route::get('/dashboard', DashboardController::class);
     });
 
     Route::middleware('role:administrator')->prefix('admin')->group(function () {

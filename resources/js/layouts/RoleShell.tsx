@@ -24,6 +24,7 @@ const navigation: Record<Role, { to: string; label: string }[]> = {
     ],
     administrator: [
         { to: '/admin', label: 'Home' },
+        { to: '/admin/dashboard', label: 'Dashboard' },
         { to: '/admin/complaints', label: 'Complaints' },
         { to: '/admin/users', label: 'Accounts' },
         { to: '/admin/locations', label: 'Locations' },

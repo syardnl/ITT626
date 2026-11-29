@@ -12,6 +12,7 @@ import { ComplaintDetailPage } from '../features/complaints/ComplaintDetailPage'
 import { MyComplaintsPage } from '../features/complaints/MyComplaintsPage';
 import { OfficeComplaintsPage } from '../features/complaints/OfficeComplaintsPage';
 import { ReportComplaintPage } from '../features/complaints/ReportComplaintPage';
+import { HealthScoresPage } from '../features/manager/HealthScoresPage';
 import { ManagerLandingPage } from '../features/manager/ManagerLandingPage';
 import { RecurringProblemsPage } from '../features/manager/RecurringProblemsPage';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
         { path: 'complaints/:id', element: <ComplaintDetailPage /> },
         { path: 'technicians', element: <TechniciansPage /> },
         { path: 'recurring', element: <RecurringProblemsPage /> },
+        { path: 'health', element: <HealthScoresPage /> },
     ] },
     { path: '/technician', element: <RoleShell role="technician" />, children: [
         { path: 'notifications', element: <NotificationsPage /> },
@@ -67,6 +69,7 @@ export const router = createBrowserRouter([
         { path: 'sla-targets', element: <SlaTargetsPage /> },
         { path: 'technicians', element: <TechniciansPage /> },
         { path: 'audit-logs', element: <AuditLogPage /> },
+        { path: 'health', element: <HealthScoresPage /> },
     ] },
     { path: '*', element: <Home /> },
 ]);

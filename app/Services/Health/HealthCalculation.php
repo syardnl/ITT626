@@ -10,6 +10,7 @@ use App\Models\Location;
 use App\Models\RecurringFlag;
 use App\Models\RepairCycle;
 use App\Models\SlaBreach;
+use App\Services\Locations\LocationGroups;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -26,11 +27,11 @@ class HealthCalculation
     /** @return int the number of groups scored */
     public function run(): int
     {
-        $groupOf = $this->groupOfEachLocation();
+        $groupOf = LocationGroups::ofEachLocation();
         $complaints = Complaint::query()
             ->where('created_at', '>=', now()->subDays(self::WINDOW_DAYS))
             ->get(['id', 'location_id', 'priority'])
-            ->groupBy(fn (Complaint $complaint) => $groupOf[$complaint->location_id] ?? 'none');
+            ->groupBy(fn (Complaint $complaint) => $groupOf[$complaint->location_id] ?? LocationGroups::NONE);
         $ids = $complaints->flatten()->pluck('id');
 
         $breached = SlaBreach::query()->whereIn('complaint_id', $ids)->distinct()->pluck('complaint_id')->flip();
@@ -39,7 +40,7 @@ class HealthCalculation
             ->groupBy('complaint_id')
             ->map(fn (Collection $cycles) => $cycles->map(fn (RepairCycle $cycle) => $cycle->started_at->diffInSeconds($cycle->resolved_at) / 3600)->all());
         $recurring = RecurringFlag::query()->activeProblem()->pluck('location_id')
-            ->countBy(fn (int $locationId) => $groupOf[$locationId] ?? 'none');
+            ->countBy(fn (int $locationId) => $groupOf[$locationId] ?? LocationGroups::NONE);
 
         $today = now()->toDateString();
         $groups = Location::query()->where('type', LocationType::Block)->where('active', true)->pluck('id')
@@ -59,7 +60,7 @@ class HealthCalculation
                 HealthSnapshot::query()->updateOrCreate(
                     ['group_key' => $key, 'snapshot_date' => $today],
                     [
-                        'block_id' => $key === HealthSnapshot::SHARED_AREAS ? null : (int) substr($key, strlen('block:')),
+                        'block_id' => LocationGroups::blockIdOf($key),
                         'score' => $result['score'],
                         'components' => $result['components'],
                         'formula_version' => HealthFormula::VERSION,
@@ -69,32 +70,5 @@ class HealthCalculation
         });
 
         return $groups->count();
-    }
-
-    /**
-     * Each Location's group key, from one read of the tree: its Block's, or the Shared Areas' for a
-     * Common Area attached to the Property. Blocks themselves count toward their own group.
-     *
-     * @return array<int, string>
-     */
-    private function groupOfEachLocation(): array
-    {
-        $locations = Location::query()->get(['id', 'parent_id', 'type'])->keyBy('id');
-        $groups = [];
-
-        foreach ($locations as $location) {
-            $node = $location;
-            while ($node && $node->type !== LocationType::Block && $node->parent_id !== null) {
-                $node = $locations->get($node->parent_id);
-            }
-
-            $groups[$location->id] = match (true) {
-                $node?->type === LocationType::Block => HealthSnapshot::groupKey($node->id),
-                $location->isSharedArea() => HealthSnapshot::SHARED_AREAS,
-                default => 'none',
-            };
-        }
-
-        return $groups;
     }
 }

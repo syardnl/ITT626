@@ -98,6 +98,7 @@ it('admits each role to the Complaint endpoints it may call', function (string $
     'acknowledge a recurring flag' => ['POST', '/api/v1/recurring-flags/999999/acknowledge', [Role::Manager]],
     'dismiss a recurring flag' => ['POST', '/api/v1/recurring-flags/999999/dismiss', [Role::Manager]],
     'health scores' => ['GET', '/api/v1/health', [Role::Manager, Role::Administrator]],
+    'dashboard' => ['GET', '/api/v1/dashboard', [Role::Manager, Role::Administrator]],
     'notifications' => ['GET', '/api/v1/notifications', Role::cases()],
     'read a notification' => ['POST', '/api/v1/notifications/00000000-0000-0000-0000-000000000000/read', Role::cases()],
     'read all notifications' => ['POST', '/api/v1/notifications/read-all', Role::cases()],

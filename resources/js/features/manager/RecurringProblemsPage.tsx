@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { api, complaintStatusLabel, ensureCsrfCookie, formatDateTime, toApiError, type ComplaintStatus } from '../../lib/api';
 
@@ -38,6 +38,12 @@ export function RecurringProblemsPage() {
     }, []);
     useEffect(load, [load]);
 
+    // A link from the dashboard names one flag (#flag-12): scroll to it once the list has loaded.
+    const { hash } = useLocation();
+    useEffect(() => {
+        if (flags && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+    }, [flags, hash]);
+
     return (
         <section className="mx-auto max-w-3xl space-y-6">
             <div>
@@ -51,7 +57,7 @@ export function RecurringProblemsPage() {
             {flags && flags.data.length === 0 && <p className="text-slate-600">No recurring problems right now.</p>}
             {flags && flags.data.length > 0 && (
                 <ul className="space-y-4">
-                    {flags.data.map((flag) => <li key={flag.id}><FlagCard flag={flag} onDecided={load} /></li>)}
+                    {flags.data.map((flag) => <li key={flag.id} id={`flag-${flag.id}`} className="scroll-mt-4"><FlagCard flag={flag} onDecided={load} /></li>)}
                 </ul>
             )}
             {flags && flags.history.length > 0 && (

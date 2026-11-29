@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Locations\LocationGroups;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class HealthSnapshot extends Model
 {
-    public const SHARED_AREAS = 'shared';
+    public const SHARED_AREAS = LocationGroups::SHARED_AREAS;
 
     protected $fillable = ['group_key', 'block_id', 'snapshot_date', 'score', 'components', 'formula_version'];
 
@@ -27,7 +28,7 @@ class HealthSnapshot extends Model
 
     public static function groupKey(?int $blockId): string
     {
-        return $blockId === null ? self::SHARED_AREAS : "block:{$blockId}";
+        return LocationGroups::keyFor($blockId);
     }
 
     public function block(): BelongsTo

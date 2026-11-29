@@ -12,8 +12,8 @@ import { ComplaintDetailPage } from '../features/complaints/ComplaintDetailPage'
 import { MyComplaintsPage } from '../features/complaints/MyComplaintsPage';
 import { OfficeComplaintsPage } from '../features/complaints/OfficeComplaintsPage';
 import { ReportComplaintPage } from '../features/complaints/ReportComplaintPage';
+import { DashboardPage } from '../features/manager/DashboardPage';
 import { HealthScoresPage } from '../features/manager/HealthScoresPage';
-import { ManagerLandingPage } from '../features/manager/ManagerLandingPage';
 import { RecurringProblemsPage } from '../features/manager/RecurringProblemsPage';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
 import { ResidentLandingPage } from '../features/resident/ResidentLandingPage';
@@ -45,7 +45,7 @@ export const router = createBrowserRouter([
     ] },
     { path: '/manager', element: <RoleShell role="manager" />, children: [
         { path: 'notifications', element: <NotificationsPage /> },
-        { index: true, element: <ManagerLandingPage /> },
+        { index: true, element: <DashboardPage /> },
         { path: 'complaints', element: <OfficeComplaintsPage basePath="/manager/complaints" /> },
         { path: 'complaints/:id', element: <ComplaintDetailPage /> },
         { path: 'technicians', element: <TechniciansPage /> },
@@ -69,6 +69,7 @@ export const router = createBrowserRouter([
         { path: 'sla-targets', element: <SlaTargetsPage /> },
         { path: 'technicians', element: <TechniciansPage /> },
         { path: 'audit-logs', element: <AuditLogPage /> },
+        { path: 'dashboard', element: <DashboardPage readOnly /> },
         { path: 'health', element: <HealthScoresPage /> },
     ] },
     { path: '*', element: <Home /> },

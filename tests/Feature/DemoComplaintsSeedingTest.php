@@ -44,7 +44,8 @@ it('adds a second demo Resident in Block A who can sign in', function () {
 it('seeds three sample Complaints by the demo Resident: on their Unit, a Block A lift and a Shared Area', function () {
     $this->seed(DemoSeeder::class);
 
-    $reported = collect(demoComplaintsByLocation())->where('status', 'reported');
+    // Block A lift 2 holds the second Resident's Recurring Problem reports (DemoMonitoringSeeder).
+    $reported = collect(demoComplaintsByLocation())->where('status', 'reported')->except('A-LIFT-2');
     expect($reported->keys()->all())->toEqualCanonicalizing(['A-01-01', 'A-LIFT-1', 'POOL']);
 
     $this->actingAs(demoAccount('resident@demo.test'));
@@ -85,8 +86,8 @@ it('can be re-run without duplicating the sample Complaints, photos or followers
     $this->seed(DemoSeeder::class);
 
     expect(demoComplaintsByLocation())->toBe($first)
-        // 8 report photos, and a Before and an After photo for each of the 3 completed repairs.
-        ->and(Storage::disk('evidence')->allFiles())->toHaveCount(14);
+        // 11 report photos, and a Before and an After photo for each of the 3 completed repairs.
+        ->and(Storage::disk('evidence')->allFiles())->toHaveCount(17);
     $this->actingAs(demoAccount('resident2@demo.test'));
     $this->getJson('/api/v1/complaints?scope=following')->assertJsonPath('meta.total', 1);
 });
@@ -98,7 +99,7 @@ it('can be re-run after the followed lift Complaint is Closed', function () {
 
     $this->seed(DemoSeeder::class);
 
-    expect(demoComplaintsByLocation())->toHaveCount(8);
+    expect(demoComplaintsByLocation())->toHaveCount(9);   // 9 Locations; A-LIFT-2 holds three
 });
 
 it('seeds a Complaint at each Phase 3 stage, moved there through the workflow', function () {
@@ -135,10 +136,73 @@ it('adds nothing when re-run after the workflow stages are seeded', function () 
     $counts = fn () => [
         DB::table('complaints')->count(), DB::table('complaint_status_history')->count(), DB::table('complaint_assignments')->count(),
         DB::table('maintenance_records')->count(), DB::table('ratings')->count(), DB::table('complaint_comments')->count(), DB::table('audit_logs')->count(),
+        DB::table('repair_cycles')->count(), DB::table('sla_breaches')->count(), DB::table('notifications')->count(),
+        DB::table('recurring_flags')->count(), DB::table('health_snapshots')->count(),
     ];
     $first = $counts();
 
     $this->seed(DemoSeeder::class);
 
     expect($counts())->toBe($first);
+});
+
+it('gives every demo Complaint its SLA deadlines from the real submission, not back-dated', function () {
+    $this->freezeSecond();
+    $this->seed(DemoSeeder::class);
+    $this->actingAs(demoAccount('manager@demo.test'));
+
+    foreach ($this->getJson('/api/v1/complaints?per_page=100')->json('data') as $complaint) {
+        $cycle = $this->getJson("/api/v1/complaints/{$complaint['id']}")->assertOk()->json('data.repair_cycles.0');
+
+        expect($cycle['started_at'])->toBe(now()->utc()->format('Y-m-d\TH:i:s\Z'))
+            ->and($cycle['response_due_at'])->not->toBeNull()
+            ->and($cycle['resolution_due_at'])->not->toBeNull();
+    }
+
+    $closed = $this->getJson('/api/v1/complaints/'.demoComplaintsByLocation()['CARPARK']['id'])->json('data.repair_cycles.0');
+    expect($closed['responded_at'])->not->toBeNull()->and($closed['resolved_at'])->not->toBeNull();
+});
+
+it('raises a Recurring Problem at Block A lift 2 from three Complaints', function () {
+    $this->seed(DemoSeeder::class);
+    $this->actingAs(demoAccount('manager@demo.test'));
+
+    $flags = $this->getJson('/api/v1/recurring-flags')->assertOk()->json('data');
+
+    expect($flags)->toHaveCount(1)
+        ->and($flags[0])->toMatchArray([
+            'status' => 'open', 'active' => true, 'complaint_count' => 3,
+            'location' => ['id' => $flags[0]['location']['id'], 'code' => 'A-LIFT-2', 'name' => 'Block A lift 2'],
+        ])
+        ->and($flags[0]['category']['name'])->toBe('Lift')
+        ->and(array_column($flags[0]['complaints'], 'title'))->toBe(['Lift 2 doors close too fast', 'Lift 2 stops between floors', 'Lift 2 jerks hard when it starts']);
+});
+
+it('stores today\'s Health Scores, counting the Recurring Problem toward Block A', function () {
+    $this->seed(DemoSeeder::class);
+    $this->actingAs(demoAccount('manager@demo.test'));
+
+    $groups = collect($this->getJson('/api/v1/health')->assertOk()->json('data'))->keyBy('name');
+
+    expect($groups->keys()->all())->toBe(['Block A', 'Block B', 'Shared Areas'])
+        ->and($groups->pluck('latest.snapshot_date')->unique()->all())->toBe([now()->toDateString()])
+        ->and($groups['Block A']['latest']['components'])->toMatchArray(['complaints' => 9, 'active_recurring_problems' => 1])
+        ->and($groups['Block A']['latest']['score'])->toBeGreaterThan(0)->toBeLessThan(100)
+        ->and($groups['Shared Areas']['latest']['components']['complaints'])->toBe(2)
+        ->and($groups['Block B']['latest']['insufficient_data'])->toBeTrue();
+});
+
+it('leaves the demo accounts notifications to read and fills the Manager dashboard', function () {
+    $this->seed(DemoSeeder::class);
+
+    foreach (['manager@demo.test', 'technician@demo.test', 'resident@demo.test'] as $email) {
+        $this->actingAs(demoAccount($email));
+        expect($this->getJson('/api/v1/notifications')->assertOk()->json('meta.unread_count'))->toBeGreaterThan(0, $email);
+    }
+
+    $this->actingAs(demoAccount('manager@demo.test'));
+    $dashboard = $this->getJson('/api/v1/dashboard')->assertOk()->json('data');
+    expect($dashboard['kpis'])->toMatchArray(['awaiting_review' => 6, 'pending_verification' => 1, 'resolved_awaiting_resident' => 1])
+        ->and($dashboard['actions']['open_recurring_flags']['total'])->toBe(1)
+        ->and($dashboard['cost_by_category'])->not->toBeEmpty();
 });

@@ -19,7 +19,8 @@ use RuntimeException;
  * Local demonstration data only: the sample Location tree, one active account
  * per role plus a second Resident (resident2@demo.test), all with the password
  * "demo-password", a Technician profile, three sample Complaints still Reported and
- * one at each later Phase 3 stage (DemoWorkflowSeeder).
+ * one at each later Phase 3 stage (DemoWorkflowSeeder), and a Recurring Problem with today's
+ * Health Scores (DemoMonitoringSeeder).
  * Run with `php artisan db:seed --class=DemoSeeder`.
  */
 class DemoSeeder extends Seeder
@@ -56,6 +57,7 @@ class DemoSeeder extends Seeder
 
         $this->call(DemoComplaintSeeder::class);
         $this->call(DemoWorkflowSeeder::class);
+        $this->call(DemoMonitoringSeeder::class);
     }
 
     private function account(Role $role, string $name, array $attributes = [], ?string $email = null): User

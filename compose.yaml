@@ -1,0 +1,77 @@
+# Run everything with:  docker compose up --build
+# App:   http://127.0.0.1:8000
+# Email: http://127.0.0.1:8025 (Mailpit)
+
+# Settings shared by the three Laravel containers (app, queue, scheduler).
+x-laravel: &laravel
+  image: itt626-app                     # built once by `app`; queue and scheduler reuse it
+  restart: unless-stopped               # e.g. queue starts before migrations finish: just retry
+  volumes:
+    - ./.env:/var/www/html/.env:ro      # your APP_KEY etc.; the values below override it
+    - storage:/var/www/html/storage     # uploaded photos and logs survive restarts
+  environment:
+    DB_CONNECTION: mariadb
+    DB_HOST: mariadb                    # the service name below, not 127.0.0.1
+    DB_PORT: 3306
+    DB_DATABASE: itt626
+    DB_USERNAME: itt626
+    DB_PASSWORD: itt626
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+    QUEUE_CONNECTION: database
+  depends_on:
+    mariadb:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *laravel
+    build: .
+    ports:
+      - "8000:8000"
+    # Create/update tables and reference data, cache config, then start the web server.
+    command: sh -c "php artisan migrate --force --seed && php artisan optimize && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"   # --no-reload lets it use 4 workers
+    healthcheck:                        # "ready" once /up answers, i.e. after the migrations
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      retries: 30
+
+  queue:
+    <<: *laravel
+    pull_policy: never                  # don't look for it online; use the local build
+    command: php artisan queue:work --tries=3
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *laravel
+    pull_policy: never                  # don't look for it online; use the local build
+    command: php artisan schedule:work
+    depends_on:
+      app:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: itt626
+      MARIADB_USER: itt626
+      MARIADB_PASSWORD: itt626
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-data:
+  storage:

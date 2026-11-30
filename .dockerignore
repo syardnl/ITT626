@@ -1,0 +1,13 @@
+# Keep secrets, local installs and local data out of the image.
+.git
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage
+bootstrap/cache/*.php
+*.log

@@ -406,6 +406,16 @@ export interface EvidencePhoto {
 /** Limits the API enforces on report photos, repeated so the form can warn before sending. */
 export const photoLimits = { count: 5, megabytes: 10, types: ['image/jpeg', 'image/png', 'image/webp'] } as const;
 
+export interface AiSuggestion {
+    status: 'pending' | 'succeeded' | 'failed' | 'unavailable';
+    category: { id: number; name: string } | null;
+    priority: Priority | null;
+    explanation: string | null;
+    model: string | null;
+    generated_at: string | null;
+    error: string | null;
+}
+
 /** A Complaint as its reporter or the office opens it (GET /complaints/{id}); a Follower gets a ComplaintSummary. */
 export interface ComplaintDetail extends Complaint {
     description: string;
@@ -416,6 +426,8 @@ export interface ComplaintDetail extends Complaint {
     priority_breakdown: Record<'urgency' | 'safety_risk' | 'affected_units' | 'location_importance' | 'essential_service', number>;
     priority_rule_version: number;
     initial_priority: Priority;
+    /** Managers only: the advisory AI Category and Priority (design §10); null before any was asked for. */
+    ai_suggestion?: AiSuggestion | null;
     /** When a Manager approved the work (the Resolution); null until then. */
     resolved_at: string | null;
     /** When a Manager pressed Begin review; null while Reported. */

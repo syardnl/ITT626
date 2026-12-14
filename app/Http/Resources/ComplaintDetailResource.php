@@ -27,7 +27,7 @@ class ComplaintDetailResource extends ComplaintResource
     public const RELATIONS = ['location', 'category', 'statusHistory.actor', 'reporter.unit', 'evidence.uploader', 'comments.author.roles', 'repairCycles',
         'classificationChanges.actor', 'classificationChanges.fromCategory', 'classificationChanges.toCategory',
         'assignments.technician.user', 'assignments.assigner',
-        'maintenanceRecords.technician.user', 'maintenanceRecords.verifier', 'maintenanceRecords.expenses', 'maintenanceRecords.photos', 'maintenanceRecords.repairCycle', 'evidence.maintenanceRecord.technician', 'rating', 'repairCycles.breaches', 'currentCycle.breaches'];
+        'maintenanceRecords.technician.user', 'maintenanceRecords.verifier', 'maintenanceRecords.expenses', 'maintenanceRecords.photos', 'maintenanceRecords.repairCycle', 'evidence.maintenanceRecord.technician', 'rating', 'repairCycles.breaches', 'currentCycle.breaches', 'latestAiSuggestion.category'];
 
     public function toArray(Request $request): array
     {
@@ -54,6 +54,8 @@ class ComplaintDetailResource extends ComplaintResource
             'priority_breakdown' => $this->priority_breakdown,
             'priority_rule_version' => $this->priority_rule_version,
             'initial_priority' => $this->initial_priority->value,
+            // Managers only: the advisory AI Category and Priority (design §10); null before any was asked for.
+            'ai_suggestion' => $this->when($request->user()->hasRole(Role::Manager), fn () => $this->latestAiSuggestion?->toApi()),
             'reviewed_at' => $this->reviewed_at?->utc()->format('Y-m-d\TH:i:s\Z'),
             'resolved_at' => $this->resolved_at?->utc()->format('Y-m-d\TH:i:s\Z'),
             'closed_at' => $this->closed_at?->utc()->format('Y-m-d\TH:i:s\Z'),

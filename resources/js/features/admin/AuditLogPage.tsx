@@ -38,6 +38,7 @@ const actions: Record<string, string> = {
     'complaint.resident_returned': 'Returned by the Resident (Resident Return)',
     'recurring.acknowledged': 'Recurring Problem acknowledged',
     'recurring.dismissed': 'Recurring Problem dismissed',
+    'report.export_requested': 'Report export requested',
 };
 
 /** Tag colour by what happened: green for new things, blue for changes, grey for switching off, red for failures. */

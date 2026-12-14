@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OpenComplaintsController;
 use App\Http\Controllers\Api\RecurringFlagController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\ReportExportController;
 use App\Http\Controllers\Api\TechnicianController;
 use App\Http\Controllers\Api\TechnicianTaskController;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +72,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/recurring-flags/{flag}/acknowledge', [RecurringFlagController::class, 'acknowledge'])->whereNumber('flag');
         Route::post('/recurring-flags/{flag}/dismiss', [RecurringFlagController::class, 'dismiss'])->whereNumber('flag');
         Route::get('/reports', ReportController::class);
+        Route::post('/reports/exports', [ReportExportController::class, 'store']);
+        Route::get('/reports/exports', [ReportExportController::class, 'index']);
+        Route::get('/reports/exports/{export}', [ReportExportController::class, 'show'])->whereNumber('export');
+        Route::get('/reports/exports/{export}/download', [ReportExportController::class, 'download'])->whereNumber('export');
     });
 
     Route::middleware('role:technician')->group(function () {

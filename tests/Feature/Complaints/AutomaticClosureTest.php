@@ -72,3 +72,24 @@ it('runs every hour', function () {
     // Column widths depend on the other scheduled commands, so any run of spaces is accepted.
     expect(Artisan::output())->toMatch('/^\s*0\s+\*\s+\*\s+\*\s+\*\s+php artisan complaints:close-resolved/m');
 });
+
+it('records Automatic Closure once, however often the job runs (TC-12)', function () {
+    ['complaint' => $complaint, 'rina' => $rina] = resolvedSetup();
+    $this->travel(7)->days();
+    $this->travel(1)->minutes();
+
+    closeResolvedComplaints();
+    $this->travel(1)->hours();
+    closeResolvedComplaints();
+    closeResolvedComplaints();
+
+    $closures = array_filter(timelineOf($complaint, 'status'), fn (array $entry) => $entry['to_status'] === 'closed');
+    expect($closures)->toHaveCount(1);
+
+    $this->actingAs(account(Role::Administrator));
+    $this->getJson('/api/v1/admin/audit-logs?action=complaint.closed')->assertJsonPath('meta.total', 1);
+
+    $this->actingAs($rina);
+    $events = collect($this->getJson('/api/v1/notifications')->json('data'))->pluck('event');
+    expect($events->filter(fn (string $event) => $event === 'your_complaint_closed'))->toHaveCount(1);
+});

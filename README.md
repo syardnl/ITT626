@@ -69,6 +69,8 @@ composer test          # Pest feature tests against the itt626_test database
 npm run typecheck      # TypeScript
 ```
 
+[docs/release/acceptance-report.md](docs/release/acceptance-report.md) maps each acceptance test case (TC-01 to TC-20) to the tests that cover it and records the latest full run.
+
 ## API conventions
 
 - Same-origin session cookies via Sanctum. Load the SPA (or `GET /sanctum/csrf-cookie`) first, then send `X-XSRF-TOKEN` on state-changing requests.

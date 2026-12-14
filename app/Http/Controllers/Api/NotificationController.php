@@ -17,7 +17,7 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $page = $user->notifications()->reorder()->latest()->latest('id')->paginate(self::PER_PAGE);
+        $page = $user->notifications()->reorder()->orderByDesc('seq')->paginate(self::PER_PAGE);
 
         return response()->json([
             'data' => $page->getCollection()->map(fn (DatabaseNotification $notification) => self::entry($notification, $user))->all(),

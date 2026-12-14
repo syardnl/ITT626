@@ -200,3 +200,36 @@ it('runs the check every five minutes', function () {
 
     expect(Artisan::output())->toMatch('/\*\/5\s+\*\s+\*\s+\*\s+\*\s+php artisan complaints:check-sla/');
 });
+
+it('records a Critical Response breach after 60 minutes and checks Resolution separately at 480, each once (TC-13)', function () {
+    $setup = complaintsSetup();
+    $complaint = submitComplaint(complaintBody([
+        'location_id' => $setup['lift']->id, 'urgency' => 'high', 'safety_risk' => true,
+        'affected_units' => 'several', 'essential_service_down' => true,
+    ]))->assertCreated()->assertJsonPath('data.priority', 'critical')->json('data.id');
+    $this->actingAs($manager = account(Role::Manager));
+
+    travelToMinute(60);
+    checkSla();
+    expect(breachesOf($complaint, $manager)[1])->toBe([]);
+
+    travelToMinute(61);
+    checkSla();
+    travelToMinute(62);
+    checkSla();
+    $response = ['type' => 'response', 'due_at' => atMinute(60), 'detected_at' => atMinute(61)];
+    expect(breachesOf($complaint, $manager)[1])->toBe([$response]);
+
+    travelToMinute(90);   // review comes late; the Resolution clock is unaffected
+    $this->postJson("/api/v1/complaints/{$complaint}/review", ['version' => loadedVersion($complaint)])->assertOk();
+
+    travelToMinute(480);
+    checkSla();
+    expect(breachesOf($complaint, $manager)[1])->toBe([$response]);
+
+    travelToMinute(481);
+    checkSla();
+    travelToMinute(500);
+    checkSla();
+    expect(breachesOf($complaint, $manager)[1])->toBe([$response, ['type' => 'resolution', 'due_at' => atMinute(480), 'detected_at' => atMinute(481)]]);
+});

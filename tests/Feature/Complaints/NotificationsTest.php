@@ -124,3 +124,20 @@ it('pages the list twenty at a time, newest first', function () {
     expect($first[0]['message'])->toContain('Lift problem 21');
     expect(myNotifications(['page' => 2])->assertJsonCount(1, 'data')->json('data.0.message'))->toContain('Lift problem 1 ');
 });
+
+it('lists notifications made in the same second newest first, every time', function () {
+    $this->freezeSecond();
+    $setup = complaintsSetup();
+    $maya = account(Role::Manager);
+
+    $this->actingAs($setup['rina']);
+    $titles = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
+    foreach ($titles as $title) {
+        submitComplaint(complaintBody(['location_id' => $setup['lift']->id, 'title' => $title]))->assertCreated();
+    }
+
+    $this->actingAs($maya);
+    $messages = collect(myNotifications()->json('data'))->pluck('message');
+    expect($messages->map(fn (string $message) => explode(': ', $message)[1])->map(fn (string $text) => explode(' at ', $text)[0])->all())
+        ->toBe(array_reverse($titles));
+});

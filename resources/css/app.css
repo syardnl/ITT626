@@ -1,61 +1,80 @@
-@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/manrope';
+/* Poppins: only the sign-in screen's headline and tagline (font-display). */
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-700.css';
 @import 'tailwindcss';
+
+/* Short browser windows (laptops): the sign-in screen tightens up so it fits without scrolling. */
+@custom-variant short (@media (max-height: 820px));
+@custom-variant shorter (@media (max-height: 700px));
 
 @source '../**/*.blade.php';
 @source '../**/*.{ts,tsx}';
 
 /*
- * The "Estate Teal" look (issue #61). Screens use `brand-*` for the accent and `ink-*` for text,
- * lines and quiet surfaces; change a value here and every screen follows. Contrast on white:
- * ink-600 7.2:1, ink-500 4.7:1, brand-700 5.5:1 (WCAG 2.2 AA, design §9.1).
+ * The iKediaman look: the HomeFix layouts (issue #64) in the colours of the iKediaman logo. Screens use `ink-*` for
+ * text, lines and surfaces (cool greys running to the logo's navy), `brand-*` for the teal accent (the logo's "i"), and
+ * `lime` (mint) / `sun` (amber) / `coral` for tags. Change a value here and every screen follows.
+ *
+ * Contrast (WCAG 2.2 AA, design section 9.1): ink-600 on ink-50 6.4:1, ink-500 on ink-50 5.5:1, on ink-100 5.1:1;
+ * white on ink-900 12.6:1; white on brand-600 5.0:1; brand-700 links on white 6.9:1; ink-900 on lime / sun / coral /
+ * brand-200 above 6.7:1. brand-500 is for bars, dots and icons only (3.3:1 on white), never behind text.
+ * ink-400 is for icons and lines only, never small text.
  */
 @theme {
-    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-    --color-brand-50: #f0fdfa;
-    --color-brand-100: #ccfbf1;
-    --color-brand-200: #99f6e4;
-    --color-brand-300: #5eead4;
-    --color-brand-400: #2dd4bf;
-    --color-brand-500: #14b8a6;
-    --color-brand-600: #0d9488;
-    --color-brand-700: #0f766e;
-    --color-brand-800: #115e59;
-    --color-brand-900: #134e4a;
-    --color-brand-950: #042f2e;
+    /* Cool greys to the logo navy: 50 = card surface, 100 = page, 200 = lines, 900 = navy ink. */
+    --color-ink-50: #f6f9fb;
+    --color-ink-100: #ecf1f5;
+    --color-ink-200: #dde5ec;
+    --color-ink-300: #c5d0db;
+    --color-ink-400: #8696a7;
+    --color-ink-500: #56677a;
+    --color-ink-600: #4c5d70;
+    --color-ink-700: #33475d;
+    --color-ink-800: #23394f;
+    --color-ink-900: #193456;
+    --color-ink-950: #0f2238;
 
-    --color-ink-50: #f4f7f6;
-    --color-ink-100: #e9efed;
-    --color-ink-200: #dbe5e3;
-    --color-ink-300: #c2d0cd;
-    --color-ink-400: #8fa29e;
-    --color-ink-500: #647773;
-    --color-ink-600: #475b58;
-    --color-ink-700: #33433f;
-    --color-ink-800: #1f2e2b;
-    --color-ink-900: #10201e;
-    --color-ink-950: #08120f;
+    /* Teal accent from the logo's "i": 100 = pale, 200 = soft, 500 = bars and dots, 600 = filled buttons. */
+    --color-brand-50: #effafa;
+    --color-brand-100: #dbf3f4;
+    --color-brand-200: #b3e6e8;
+    --color-brand-300: #84d4d8;
+    --color-brand-400: #45bdc3;
+    --color-brand-500: #0e979e;
+    --color-brand-600: #0b7b81;
+    --color-brand-700: #08646a;
+    --color-brand-800: #0a5156;
+    --color-brand-900: #0b4246;
+    --color-brand-950: #052a2d;
 
-    --radius-md: 0.625rem;
-    --radius-lg: 1rem;
-    --radius-xl: 1.25rem;
+    /* Tags: mint (good), amber (warning, from the logo's orange family), coral (urgent). */
+    --color-lime: #a6e4d9;
+    --color-sun: #fcd581;
+    --color-coral: #f8ab9e;
 
-    --shadow-card: 0 2px 8px rgb(16 32 30 / 0.05);
-    --shadow-sheet: 0 12px 32px rgb(16 32 30 / 0.1);
+    --radius-md: 0.5rem;
+    --radius-lg: 0.875rem;
+    --radius-xl: 1.125rem;
+
+    --shadow-card: 0 1px 2px rgb(25 52 86 / 0.05);
+    --shadow-sheet: 0 12px 32px rgb(25 52 86 / 0.1);
 }
 
-/* The banner's dot pattern, on deep teal. */
-@utility bg-dots {
-    background-color: var(--color-brand-900);
-    background-image: radial-gradient(rgb(255 255 255 / 0.14) 1.2px, transparent 1.2px);
-    background-size: 18px 18px;
+/* The page: cool grey with a soft light wash. */
+@utility bg-page {
+    background-color: var(--color-ink-100);
+    background-image: linear-gradient(160deg, #f4f8fb 0%, var(--color-ink-100) 45%, #e1e9f0 100%);
+    background-attachment: fixed;
 }
 
-/* The faint grid behind every page. */
-@utility bg-grid {
-    background-color: var(--color-ink-50);
+/* The pale teal wash with a warm orange glow (the logo's check mark) behind greetings and profile headers. */
+@utility bg-wash {
+    background-color: var(--color-brand-100);
     background-image:
-        linear-gradient(rgb(15 118 110 / 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(15 118 110 / 0.05) 1px, transparent 1px);
-    background-size: 32px 32px;
+        radial-gradient(circle at 0% 100%, rgb(253 186 116 / 0.4), transparent 55%),
+        linear-gradient(120deg, #e8f6f7 0%, var(--color-brand-200) 100%);
 }

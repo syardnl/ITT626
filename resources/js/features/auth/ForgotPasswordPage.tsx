@@ -29,8 +29,8 @@ export function ForgotPasswordPage() {
 
     return (
         <AuthLayout>
-            <form onSubmit={onSubmit} className="space-y-4" noValidate>
-                <h1 className="text-2xl font-semibold">Reset your password</h1>
+            <form onSubmit={onSubmit} className="space-y-5" noValidate>
+                <h1 className="text-[34px] font-light leading-tight tracking-tight">Reset your password</h1>
                 {sent ? (
                     <Alert kind="success">{sent} The link works once and expires in 60 minutes.</Alert>
                 ) : (
@@ -45,7 +45,7 @@ export function ForgotPasswordPage() {
                     </>
                 )}
                 <p className="text-sm">
-                    <Link to="/login" className="font-medium text-brand-700 underline hover:text-brand-900">Back to sign in</Link>
+                    <Link to="/login" className="font-medium text-brand-700 hover:underline">Back to sign in</Link>
                 </p>
             </form>
         </AuthLayout>

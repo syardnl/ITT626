@@ -39,14 +39,14 @@ export function OpenComplaintsHere({ locationId }: { locationId: number }) {
     if (complaints.length === 0) return <p className="text-sm text-ink-600">No open Complaints have been raised here yet.</p>;
 
     return (
-        <section aria-labelledby="open-here-heading" className="rounded-md border border-amber-300 bg-amber-50 p-4">
+        <section aria-labelledby="open-here-heading" className="rounded-lg border border-sun bg-[#fef5de] p-4">
             <h2 id="open-here-heading" className="font-semibold">Already reported here</h2>
             <p className="mt-1 text-sm">
                 If one of these is your problem, follow it instead of submitting a new Complaint. You can still submit if yours is different.
             </p>
             <ul className="mt-3 space-y-3">
                 {complaints.map((complaint) => (
-                    <li key={complaint.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-white p-3">
+                    <li key={complaint.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-3">
                         <div>
                             <p className="font-medium">{complaint.title}</p>
                             <p className="text-sm text-ink-600">
@@ -59,7 +59,7 @@ export function OpenComplaintsHere({ locationId }: { locationId: number }) {
                             <button
                                 type="button" onClick={() => toggle(complaint)} disabled={pending === complaint.id}
                                 aria-pressed={complaint.following}
-                                className="min-h-11 rounded-md border border-brand-700 px-4 font-medium text-brand-700 hover:bg-brand-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-50"
+                                className="min-h-11 rounded-lg border border-brand-700 px-4 font-medium text-brand-700 hover:bg-brand-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-50"
                             >
                                 {complaint.following ? 'Following ✓' : 'Follow'}
                             </button>

@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert';
+import { ComplaintCard, shortDate } from '../../components/ComplaintCard';
+import { Card, PriorityTag, StatCard, StatusTag, Tag, button } from '../../components/ui';
+import { greeting } from '../../layouts/RoleShell';
 import {
-    api, categoryName, complaintStatusLabel, formatDateTime, priorityLabel, toApiError,
+    api, categoryName, complaintStatusLabel, propertyTimeZone, setFollowing, toApiError,
     type Complaint, type ComplaintStatus, type ComplaintSummary, type LocationNode, type Paginated,
 } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -91,6 +95,7 @@ export function ResidentLandingPage() {
 
     const [overview, setOverview] = useState<BlockOverview | null>(null);
     const [blockError, setBlockError] = useState<string | null>(null);
+    const [followError, setFollowError] = useState<string | null>(null);
 
     useEffect(() => {
         let current = true;
@@ -120,130 +125,127 @@ export function ResidentLandingPage() {
 
     const block = overview?.block ?? null;
     const blockComplaints = overview?.complaints;
+    // Resolved ones waiting for an answer first, then the latest of the rest.
+    const cards = [...awaiting.complaints, ...(latest ?? []).filter((c) => !awaiting.complaints.some((a) => a.id === c.id))].slice(0, 4);
+
+    async function toggleFollow(complaint: BlockComplaint) {
+        setFollowError(null);
+        try {
+            await setFollowing(complaint.id, !complaint.following);
+            setOverview((current) => current && {
+                ...current,
+                complaints: current.complaints.map((c) => (c.id === complaint.id ? { ...c, following: !c.following } : c)),
+            });
+        } catch (caught) {
+            setFollowError(toApiError(caught).message);
+        }
+    }
 
     return (
-        <div className="space-y-8">
-            <section>
-                <h1 className="text-2xl font-semibold md:text-3xl">Welcome, {account?.name}</h1>
-                {account?.unit && (
-                    <p className="mt-1 text-ink-600">
-                        Unit {account.unit.code}{block && ` · ${block.name}`}
-                    </p>
-                )}
-                <Link
-                    to="/resident/complaints/new"
-                    className="mt-5 flex min-h-14 w-full items-center justify-center rounded-lg bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 sm:inline-flex sm:w-auto"
-                >
-                    Report a problem
-                </Link>
-            </section>
+        <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+                <section className="bg-wash flex min-h-[300px] flex-col justify-between gap-8 rounded-xl p-7 md:p-8">
+                    <div>
+                        <h1 className="text-4xl font-light tracking-tight md:text-[44px] md:leading-tight">{greeting()}, {account?.name.split(' ')[0]}</h1>
+                        {account?.unit && (
+                            <p className="mt-2 text-[15px] text-ink-700">Unit {account.unit.code}{block && ` · ${block.name}`}</p>
+                        )}
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                        <Link to="/resident/complaints/new" className={`${button.primary} min-h-12`}>
+                            <Plus aria-hidden="true" className="size-[18px]" /> Report a problem
+                        </Link>
+                        <Link to="/resident/complaints?scope=following" className={`${button.secondary} min-h-12 ring-0`}>Complaints I follow</Link>
+                    </div>
+                </section>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    <StatCard title="Open complaints" value={counts?.open ?? '–'} tag={counts && <Tag tone="lime">{counts.resolved} resolved</Tag>} />
+                    <StatCard
+                        title="Waiting for you" value={awaiting.total}
+                        tag={awaiting.total > 0 && <Link to="/resident/complaints?status=resolved" className="rounded-md bg-sun px-2.5 py-1 text-[13px] font-medium text-ink-900 hover:underline focus:outline-2 focus:outline-brand-600">Confirm repair</Link>}
+                    />
+                </div>
+            </div>
 
             {mineError && <Alert kind="error">{mineError}</Alert>}
-
             {awaitingError && <Alert kind="error">{awaitingError}</Alert>}
-            {awaiting.complaints.length > 0 && (
-                <section aria-labelledby="awaiting-heading" className="space-y-3">
-                    <h2 id="awaiting-heading" className="text-lg font-semibold">Waiting for your answer</h2>
-                    <ul className="space-y-3">
-                        {awaiting.complaints.map((complaint) => (
-                            <li key={complaint.id}>
-                                <Link
+
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <section aria-labelledby="latest-heading" className="space-y-4">
+                    <div className="flex items-center justify-between gap-3 pt-2">
+                        <h2 id="latest-heading" className="text-[28px] font-light">My complaints</h2>
+                        <Link to="/resident/complaints" className="inline-flex min-h-11 items-center text-sm font-medium text-ink-900 hover:underline focus:outline-2 focus:outline-brand-600">See all →</Link>
+                    </div>
+                    {!latest && !mineError && <p className="text-sm text-ink-600">Loading…</p>}
+                    {latest?.length === 0 && <p className="rounded-xl bg-ink-50 p-6 text-ink-600">You have not reported any problems yet.</p>}
+                    <div className="grid gap-4 md:grid-cols-2">
+                        {cards.map((complaint) => {
+                            const waiting = complaint.status === 'resolved';
+                            return (
+                                <ComplaintCard
+                                    key={complaint.id}
                                     to={`/resident/complaints/${complaint.id}`}
-                                    className="block rounded-lg border border-green-300 bg-green-50 p-4 hover:bg-green-100 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
-                                >
-                                    <p className="font-medium">{complaint.title}</p>
-                                    <p className="mt-1 text-sm">The repair is done. Is the problem fixed? Confirm it or tell us it is not.</p>
-                                    <p className="mt-1 text-sm text-ink-600">{complaint.reference_no} · {complaint.location.name}</p>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                                    highlight={waiting}
+                                    tags={<><StatusTag status={complaint.status} /><PriorityTag priority={complaint.priority} /></>}
+                                    title={complaint.title}
+                                    description={waiting ? 'Repair finished. Please check and confirm it is fixed.' : `${complaint.location.name} · ${categoryName(complaint.category)}`}
+                                    date={shortDate(complaint.created_at, propertyTimeZone)}
+                                    extras={<span className="text-ink-500">{complaint.reference_no}</span>}
+                                />
+                            );
+                        })}
+                    </div>
                     {awaiting.total > awaiting.complaints.length && (
-                        <Link to="/resident/complaints?status=resolved" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline">
-                            See all {awaiting.total} waiting for your answer
-                        </Link>
+                        <Link to="/resident/complaints?status=resolved" className={button.link}>See all {awaiting.total} waiting for your answer</Link>
                     )}
                 </section>
-            )}
 
-            <section aria-labelledby="counts-heading">
-                <h2 id="counts-heading" className="sr-only">My Complaints at a glance</h2>
-                <dl className="grid grid-cols-2 gap-3 sm:max-w-md">
-                    <CountCard label="Open" value={counts?.open} />
-                    <CountCard label="Resolved" value={counts?.resolved} />
-                </dl>
-            </section>
-
-            <section aria-labelledby="latest-heading">
-                <div className="flex items-baseline justify-between gap-3">
-                    <h2 id="latest-heading" className="text-lg font-semibold">My latest Complaints</h2>
-                    <Link to="/resident/complaints" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline">See all</Link>
-                </div>
-                {!latest && !mineError && <p className="mt-3 text-sm text-ink-600">Loading…</p>}
-                {latest?.length === 0 && <p className="mt-3 text-ink-600">You have not reported any problems yet.</p>}
-                {latest && latest.length > 0 && (
-                    <ul className="mt-3 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
-                        {latest.map((complaint) => (
-                            <li key={complaint.id}>
-                                <Link to={`/resident/complaints/${complaint.id}`} className="block p-4 hover:bg-ink-50 focus:outline-2 focus:outline-brand-600">
-                                    <p className="font-medium">{complaint.title}</p>
-                                    <p className="mt-1 text-sm text-ink-600">
-                                        {complaint.reference_no} · {complaint.location.name} · {formatDateTime(complaint.created_at)}
-                                    </p>
-                                    <p className="mt-1 text-sm">
-                                        <span className="font-medium">{complaintStatusLabel[complaint.status]}</span>
-                                        {` · ${priorityLabel[complaint.priority]} priority`}
-                                    </p>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                {unitId && overview?.block !== null && (
+                    <Card as="section" className="space-y-4 p-6">
+                        <div>
+                            <h2 id="block-heading" className="text-[22px] font-light">Already reported near you</h2>
+                            <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                                Open problems at {block?.name ?? 'your Block'}'s lifts, corridors and other common areas. Follow one instead of reporting it again.
+                            </p>
+                        </div>
+                        {blockError && <Alert kind="error">{blockError}</Alert>}
+                        {followError && <Alert kind="error">{followError}</Alert>}
+                        {overview && overview.failed > 0 && (
+                            <Alert kind="error">Some Common Areas could not be checked, so this list may be incomplete. Reload the page to try again.</Alert>
+                        )}
+                        {!blockComplaints && !blockError && <p className="text-sm text-ink-600">Loading…</p>}
+                        {blockComplaints?.length === 0 && overview?.failed === 0 && <p className="text-ink-600">No open problems in your Block right now.</p>}
+                        {blockComplaints && blockComplaints.length > 0 && (
+                            <ul className="space-y-2.5">
+                                {blockComplaints.map((complaint) => (
+                                    <li key={complaint.id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3.5">
+                                        <div className="min-w-0">
+                                            <p className="text-[15px] font-medium">{complaint.title}</p>
+                                            <p className="mt-0.5 text-xs text-ink-500">{complaint.place} · {complaintStatusLabel[complaint.status]}</p>
+                                        </div>
+                                        {complaint.mine ? <Tag tone="muted">Yours</Tag> : (
+                                            <button
+                                                type="button" onClick={() => void toggleFollow(complaint)} aria-pressed={complaint.following}
+                                                aria-label={`${complaint.following ? 'Unfollow' : 'Follow'} ${complaint.title}`}
+                                                className={`min-h-11 shrink-0 rounded-xl px-3.5 text-sm font-medium focus:outline-2 focus:outline-brand-600 ${
+                                                    complaint.following ? 'bg-ink-900 text-white' : 'border border-ink-900 hover:bg-ink-50'
+                                                }`}
+                                            >
+                                                {complaint.following ? 'Following' : 'Follow'}
+                                            </button>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {overview && overview.notShown > 0 && (
+                            <p className="text-sm text-ink-600">
+                                {overview.notShown} more open {overview.notShown === 1 ? 'Complaint is' : 'Complaints are'} not listed here.
+                            </p>
+                        )}
+                    </Card>
                 )}
-            </section>
-
-            {unitId && overview?.block !== null && (
-                <section aria-labelledby="block-heading">
-                    <h2 id="block-heading" className="text-lg font-semibold">Open problems in {block?.name ?? 'my Block'}</h2>
-                    <p className="mt-1 text-sm text-ink-600">Reported at your Block's lifts, corridors and other Common Areas. Problems inside Units are never shown.</p>
-                    {blockError && <div className="mt-3"><Alert kind="error">{blockError}</Alert></div>}
-                    {overview && overview.failed > 0 && (
-                        <div className="mt-3"><Alert kind="error">Some Common Areas could not be checked, so this list may be incomplete. Reload the page to try again.</Alert></div>
-                    )}
-                    {!blockComplaints && !blockError && <p className="mt-3 text-sm text-ink-600">Loading…</p>}
-                    {blockComplaints?.length === 0 && overview?.failed === 0 && <p className="mt-3 text-ink-600">No open problems in your Block right now.</p>}
-                    {blockComplaints && blockComplaints.length > 0 && (
-                        <ul className="mt-3 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
-                            {blockComplaints.map((complaint) => (
-                                <li key={complaint.id} className="p-4">
-                                    <p className="font-medium">{complaint.title}</p>
-                                    <p className="mt-1 text-sm text-ink-600">
-                                        {complaint.place} · {categoryName(complaint.category)} · {formatDateTime(complaint.created_at)}
-                                    </p>
-                                    <p className="mt-1 text-sm">
-                                        <span className="font-medium">{complaintStatusLabel[complaint.status]}</span>
-                                        {complaint.mine && ' · You reported this'}
-                                        {!complaint.mine && complaint.following && ' · You are following this'}
-                                    </p>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    {overview && overview.notShown > 0 && (
-                        <p className="mt-2 text-sm text-ink-600">
-                            {overview.notShown} more open {overview.notShown === 1 ? 'Complaint is' : 'Complaints are'} not listed here.
-                        </p>
-                    )}
-                </section>
-            )}
-        </div>
-    );
-}
-
-function CountCard({ label, value }: { label: string; value: number | undefined }) {
-    return (
-        <div className="rounded-lg border border-ink-200 bg-white p-4">
-            <dt className="text-sm text-ink-600">{label}</dt>
-            <dd className="mt-1 text-3xl font-semibold">{value ?? '–'}</dd>
+            </div>
         </div>
     );
 }

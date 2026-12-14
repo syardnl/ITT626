@@ -1,13 +1,13 @@
 import { availabilityLabel, technicianTypeLabel, type Technician } from '../../lib/api';
 
 const availabilityClass: Record<Technician['availability'], string> = {
-    available: 'bg-green-100 text-green-900',
-    busy: 'bg-amber-100 text-amber-900',
-    on_leave: 'bg-ink-300 text-ink-900',
+    available: 'bg-lime text-ink-900',
+    busy: 'bg-sun text-ink-900',
+    on_leave: 'bg-coral text-ink-900',
 };
 
 export function Badge({ className, children }: { className: string; children: string }) {
-    return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
+    return <span className={`inline-flex whitespace-nowrap rounded-md px-2.5 py-1 text-[13px] font-medium leading-none ${className}`}>{children}</span>;
 }
 
 export function AvailabilityBadge({ availability }: { availability: Technician['availability'] }) {
@@ -24,7 +24,7 @@ export function TechnicianDetails({ technician }: { technician: Technician }) {
     ];
 
     return (
-        <dl className="divide-y divide-ink-200 rounded-lg border border-ink-200 bg-white">
+        <dl className="divide-y divide-ink-200 rounded-xl bg-white">
             <div className="flex items-center justify-between gap-4 px-4 py-3">
                 <dt className="text-sm font-medium text-ink-600">Availability</dt>
                 <dd><AvailabilityBadge availability={technician.availability} /></dd>

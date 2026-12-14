@@ -11,7 +11,7 @@ interface Props {
     controlsFor?: (photo: File, index: number) => ReactNode;
 }
 
-const buttonClass = 'inline-flex min-h-11 cursor-pointer items-center rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600';
+const buttonClass = 'inline-flex min-h-11 cursor-pointer items-center rounded-[14px] bg-white ring-1 ring-ink-200 px-4 font-medium hover:bg-ink-50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600';
 
 /**
  * Up to five photos from the camera or the gallery, with previews. The server re-checks
@@ -62,11 +62,11 @@ export function PhotoPicker({ photos, onChange, error, legend = 'Photos (optiona
                 <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
                     {photos.map((photo, index) => (
                         <li key={previews[index]} className="space-y-1">
-                            <img src={previews[index]} alt={`Photo ${index + 1}: ${photo.name}`} className="aspect-square w-full rounded-md object-cover" />
+                            <img src={previews[index]} alt={`Photo ${index + 1}: ${photo.name}`} className="aspect-square w-full rounded-lg object-cover" />
                             {controlsFor?.(photo, index)}
                             <button
                                 type="button" onClick={() => onChange(photos.filter((_, other) => other !== index))}
-                                className="min-h-11 w-full rounded-md text-sm text-red-700 underline hover:bg-red-50"
+                                className="min-h-11 w-full rounded-lg text-sm text-red-700 underline hover:bg-red-50"
                             >
                                 Remove
                             </button>

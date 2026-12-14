@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Building2, CircleCheck, House, Lightbulb, Send } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
 import { Alert } from '../../components/Alert';
-import { SubmitButton } from '../../components/SubmitButton';
 import { inputClassName, TextField } from '../../components/TextField';
+import { button } from '../../components/ui';
 import {
     affectedUnitsLabel, api, ensureCsrfCookie, newSubmissionKey, toApiError, urgencyHint, urgencyLabel,
     type AffectedUnits, type ApiError, type Category, type ComplaintDetail, type LocationNode, type Urgency,
@@ -111,9 +112,10 @@ export function ReportComplaintPage() {
     }
 
     return (
-        <section className="mx-auto max-w-xl">
-            <h1 className="text-2xl font-semibold">Report a problem</h1>
-            <p className="mt-1 text-ink-600">Tell the management office what is wrong and where.</p>
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="rounded-xl bg-ink-50 p-6 md:p-8">
+            <h1 className="text-3xl font-light tracking-tight md:text-[38px] md:leading-tight">Report a problem</h1>
+            <p className="mt-1 text-[15px] text-ink-600">Tell us what's wrong and where. The management office reviews new reports within the response target.</p>
 
             <form onSubmit={submit} noValidate className="mt-6 space-y-6">
                 {loadError && <Alert kind="error">{loadError}</Alert>}
@@ -126,16 +128,18 @@ export function ReportComplaintPage() {
 
                 <fieldset className="space-y-2" aria-describedby={fieldError('my_unit') ? 'my-unit-error' : undefined}>
                     <legend className="text-sm font-medium">Where is the problem? <Required /></legend>
-                    {account?.unit && (
-                        <label className="flex min-h-11 items-center gap-3">
-                            <input type="radio" className="size-5 shrink-0" name="place" checked={place === 'my_unit'} onChange={() => setPlace('my_unit')} />
-                            My unit ({account.unit.code})
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                        {account?.unit && (
+                            <label className="group flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white p-3.5 ring-1 ring-ink-200 has-checked:bg-ink-900 has-checked:text-white has-checked:ring-ink-900 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600">
+                                <input type="radio" className="sr-only" name="place" checked={place === 'my_unit'} onChange={() => setPlace('my_unit')} />
+                                <House aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} /> My unit · {account.unit.code}
+                            </label>
+                        )}
+                        <label className="group flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white p-3.5 ring-1 ring-ink-200 has-checked:bg-ink-900 has-checked:text-white has-checked:ring-ink-900 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600">
+                            <input type="radio" className="sr-only" name="place" checked={place === 'common_area'} onChange={() => setPlace('common_area')} />
+                            <Building2 aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} /> A common area (lift, corridor, pool…)
                         </label>
-                    )}
-                    <label className="flex min-h-11 items-center gap-3">
-                        <input type="radio" className="size-5 shrink-0" name="place" checked={place === 'common_area'} onChange={() => setPlace('common_area')} />
-                        A Common Area (lift, corridor, pool…)
-                    </label>
+                    </div>
                     {fieldError('my_unit') && <p id="my-unit-error" className="text-sm text-red-700">{fieldError('my_unit')}</p>}
                 </fieldset>
 
@@ -194,23 +198,27 @@ export function ReportComplaintPage() {
 
                 <fieldset className="space-y-2" aria-describedby={fieldError('urgency') ? 'urgency-error' : undefined}>
                     <legend className="text-sm font-medium">How urgent is it? <Required /></legend>
-                    {(Object.keys(urgencyLabel) as Urgency[]).map((value) => (
-                        <label key={value} className="flex min-h-11 items-start gap-3 py-1">
-                            <input type="radio" name="urgency" className="mt-0.5 size-5 shrink-0" checked={urgency === value} onChange={() => setUrgency(value)} />
-                            <span><span className="font-medium">{urgencyLabel[value]}</span><span className="block text-sm text-ink-600">{urgencyHint[value]}</span></span>
-                        </label>
-                    ))}
+                    <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+                        {(Object.keys(urgencyLabel) as Urgency[]).map((value) => (
+                            <label key={value} className="group flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-white p-3.5 ring-1 ring-ink-200 has-checked:bg-ink-900 has-checked:text-white has-checked:ring-ink-900 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600">
+                                <input type="radio" name="urgency" className="sr-only" checked={urgency === value} onChange={() => setUrgency(value)} />
+                                <span><span className="font-medium">{urgencyLabel[value]}</span><span className="mt-0.5 block text-xs text-ink-600 group-has-checked:text-ink-300">{urgencyHint[value]}</span></span>
+                            </label>
+                        ))}
+                    </div>
                     {fieldError('urgency') && <p id="urgency-error" className="text-sm text-red-700">{fieldError('urgency')}</p>}
                 </fieldset>
 
                 <fieldset className="space-y-2" aria-describedby={fieldError('affected_units') ? 'affected-error' : undefined}>
                     <legend className="text-sm font-medium">How many Units are affected? <Required /></legend>
-                    {(Object.keys(affectedUnitsLabel) as AffectedUnits[]).map((value) => (
-                        <label key={value} className="flex min-h-11 items-center gap-3">
-                            <input type="radio" className="size-5 shrink-0" name="affected" checked={affectedUnits === value} onChange={() => setAffectedUnits(value)} />
-                            {affectedUnitsLabel[value]}
-                        </label>
-                    ))}
+                    <div className="grid gap-2.5 sm:grid-cols-3">
+                        {(Object.keys(affectedUnitsLabel) as AffectedUnits[]).map((value) => (
+                            <label key={value} className="group flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white p-3.5 ring-1 ring-ink-200 has-checked:bg-ink-900 has-checked:text-white has-checked:ring-ink-900 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600 text-sm">
+                                <input type="radio" className="sr-only" name="affected" checked={affectedUnits === value} onChange={() => setAffectedUnits(value)} />
+                                {affectedUnitsLabel[value]}
+                            </label>
+                        ))}
+                    </div>
                     {fieldError('affected_units') && <p id="affected-error" className="text-sm text-red-700">{fieldError('affected_units')}</p>}
                 </fieldset>
 
@@ -231,9 +239,33 @@ export function ReportComplaintPage() {
 
                 <PhotoPicker photos={photos} onChange={setPhotos} error={photoError()} />
 
-                <SubmitButton busy={busy} label="Submit Complaint" busyLabel="Submitting…" />
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    <Link to="/resident" className="inline-flex min-h-11 items-center rounded-xl px-4 text-[15px] hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Cancel</Link>
+                    <button type="submit" disabled={busy} className={`${button.primary} min-h-12`}>
+                        <Send aria-hidden="true" className="size-[18px]" /> {busy ? 'Submitting…' : 'Submit complaint'}
+                    </button>
+                </div>
             </form>
         </section>
+
+        <aside className="space-y-4" aria-label="Tips">
+            <div className="rounded-xl bg-sun p-6">
+                <Lightbulb aria-hidden="true" className="size-6" strokeWidth={1.75} />
+                <h2 className="mt-3 text-[22px] font-light">Is this already reported?</h2>
+                <p className="mt-2 text-sm leading-relaxed">
+                    For common areas, open problems already raised there are listed when you pick the place, so you can follow one instead. Problems inside your unit are always new reports.
+                </p>
+            </div>
+            <div className="rounded-xl bg-ink-50 p-6">
+                <h2 className="text-[22px] font-light">Good reports get fixed faster</h2>
+                <ul className="mt-4 space-y-3 text-sm text-ink-600">
+                    {['Say exactly where it is (room, near what).', 'Add a clear photo of the problem.', 'Mention when it started and if it is getting worse.', 'Pick Critical only for danger or no water, power, lift or security.'].map((tip) => (
+                        <li key={tip} className="flex gap-2.5"><CircleCheck aria-hidden="true" className="mt-0.5 size-[18px] shrink-0 text-brand-600" strokeWidth={1.75} />{tip}</li>
+                    ))}
+                </ul>
+            </div>
+        </aside>
+        </div>
     );
 }
 

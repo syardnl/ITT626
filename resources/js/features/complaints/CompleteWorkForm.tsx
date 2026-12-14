@@ -122,7 +122,7 @@ export function CompleteWorkForm({ complaint, onCompleted }: Props) {
                 <legend className="text-sm font-medium">Expenses (optional)</legend>
                 <p className="text-sm text-ink-600">One line per item. Amount is the line total in ringgit (MYR).</p>
                 {expenses.map((line, index) => (
-                    <div key={index} className="space-y-2 rounded-md border border-ink-200 p-3">
+                    <div key={index} className="space-y-2 rounded-lg border border-ink-200 p-3">
                         <label className="block text-sm">
                             Description
                             <input value={line.description} onChange={(e) => updateLine(index, { description: e.target.value })} maxLength={200} className={inputClassName} />
@@ -149,7 +149,7 @@ export function CompleteWorkForm({ complaint, onCompleted }: Props) {
                 {expenses.length < 20 && (
                     <button
                         type="button" onClick={() => setExpenses([...expenses, { description: '', quantity: '1', amount: '' }])}
-                        className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
+                        className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-white px-5 font-medium text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                     >
                         Add an expense
                     </button>

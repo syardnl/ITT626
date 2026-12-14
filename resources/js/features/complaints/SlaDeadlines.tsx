@@ -7,8 +7,8 @@ import { formatDateTime, type ComplaintDetail, type RepairCycle } from '../../li
 export function SlaDeadlines({ complaint }: { complaint: ComplaintDetail }) {
     if (complaint.repair_cycles) {
         return (
-            <section aria-labelledby="sla-heading">
-                <h2 id="sla-heading" className="text-lg font-semibold">Repair Cycles and SLA</h2>
+            <section aria-labelledby="sla-heading" className="rounded-xl bg-ink-900 p-6 text-white">
+                <h2 id="sla-heading" className="text-[22px] font-light">SLA deadlines</h2>
                 <ol className="mt-2 space-y-3">
                     {complaint.repair_cycles.map((cycle) => <CycleCard key={cycle.number} cycle={cycle} />)}
                 </ol>
@@ -20,9 +20,9 @@ export function SlaDeadlines({ complaint }: { complaint: ComplaintDetail }) {
     const { response_due_at: responseDue, resolution_due_at: resolutionDue } = complaint.sla;
 
     return (
-        <section aria-labelledby="sla-heading" className="rounded-md border border-ink-200 bg-white p-4">
-            <h2 id="sla-heading" className="text-lg font-semibold">Target times</h2>
-            <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+        <section aria-labelledby="sla-heading" className="rounded-xl bg-ink-900 p-6 text-white">
+            <h2 id="sla-heading" className="text-[22px] font-light">Target times</h2>
+            <dl className="mt-3 grid gap-3 text-sm">
                 {responseDue && !complaint.reviewed_at && <Milestone label="Review by" due={responseDue} />}
                 {resolutionDue && <Milestone label="Repair approved by" due={resolutionDue} />}
             </dl>
@@ -32,24 +32,24 @@ export function SlaDeadlines({ complaint }: { complaint: ComplaintDetail }) {
 
 function CycleCard({ cycle }: { cycle: RepairCycle }) {
     return (
-        <li className="rounded-md border border-ink-200 bg-white p-4">
+        <li className="rounded-xl bg-white/8 p-4">
             <p className="font-medium">
-                Cycle {cycle.number} <span className="font-normal text-ink-600">· started {formatDateTime(cycle.started_at)}</span>
+                Cycle {cycle.number} <span className="font-normal text-ink-300">· started {formatDateTime(cycle.started_at)}</span>
             </p>
             {cycle.sla_target && (
-                <p className="mt-1 text-sm text-ink-600">
+                <p className="mt-1 text-sm text-ink-300">
                     Target (rule version {cycle.sla_target.version}):
                     {cycle.number === 1 && ` response ${minutesLabel(cycle.sla_target.response_minutes)},`} resolution {minutesLabel(cycle.sla_target.resolution_minutes)}
                 </p>
             )}
-            <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+            <dl className="mt-3 grid gap-3 text-sm">
                 {cycle.response_due_at && <Milestone label="Response" due={cycle.response_due_at} done={cycle.responded_at} />}
                 {cycle.resolution_due_at && <Milestone label="Resolution" due={cycle.resolution_due_at} done={cycle.resolved_at} />}
             </dl>
             {cycle.breaches.length > 0 && (
                 <ul className="mt-2 space-y-1 text-sm">
                     {cycle.breaches.map((breach) => (
-                        <li key={breach.type} className="font-medium text-red-800">
+                        <li key={breach.type} className="font-medium text-coral">
                             ⚠ {breach.type === 'response' ? 'Response' : 'Resolution'} target breached (due {formatDateTime(breach.due_at)}, recorded {formatDateTime(breach.detected_at)})
                         </li>
                     ))}
@@ -65,11 +65,11 @@ function Milestone({ label, due, done }: { label: string; due: string; done?: st
 
     return (
         <div>
-            <dt className="text-ink-600">{label}</dt>
+            <dt className="text-ink-300">{label}</dt>
             <dd>
                 due {formatDateTime(due)}
                 {done != null && (
-                    <span className={late ? 'block font-medium text-red-800' : 'block text-green-800'}>
+                    <span className={late ? 'block font-medium text-coral' : 'block text-lime'}>
                         {late ? 'Late' : 'On time'}: {formatDateTime(done)}
                     </span>
                 )}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { inputClassName, TextField } from '../../components/TextField';
+import { Pager, PageHeader, Person, Tag, table, type Tone } from '../../components/ui';
 import { api, formatDateTime, toApiError, type ApiError, type Paginated } from '../../lib/api';
 
 interface AuditEntry {
@@ -38,6 +39,15 @@ const actions: Record<string, string> = {
     'recurring.acknowledged': 'Recurring Problem acknowledged',
     'recurring.dismissed': 'Recurring Problem dismissed',
 };
+
+/** Tag colour by what happened: green for new things, blue for changes, grey for switching off, red for failures. */
+function actionTone(action: string): Tone {
+    if (action === 'auth.sign_in_failed' || action.endsWith('returned')) return 'coral';
+    if (action === 'created' || action === 'auth.password_set' || action === 'complaint.work_approved' || action === 'reactivated') return 'lime';
+    if (action === 'deactivated' || action === 'recurring.dismissed' || action === 'complaint.closed') return 'muted';
+    if (action.startsWith('auth.') || action.startsWith('account.')) return 'bluePale';
+    return 'blueSoft';
+}
 
 const filterNames = ['actor', 'action', 'target_type', 'from', 'to'] as const;
 
@@ -104,10 +114,10 @@ export function AuditLogPage() {
     );
 
     return (
-        <section className="space-y-6">
-            <h1 className="text-2xl font-semibold md:text-3xl">Audit log</h1>
+        <section className="space-y-5">
+            <PageHeader title="Audit log" subtitle={result ? `${result.meta.total} recorded changes · newest first` : 'Newest first'} />
 
-            <form onSubmit={onSearch} className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6" aria-label="Filter audit log">
+            <form onSubmit={onSearch} key={params.toString()} className="grid items-end gap-3 rounded-xl bg-ink-50 p-4 sm:grid-cols-2 lg:grid-cols-6" aria-label="Filter audit log">
                 <div className="lg:col-span-2">{filterField('actor', 'Actor (name or email)')}</div>
                 <div className="space-y-1">
                     <label htmlFor="filter-action" className="block text-sm font-medium">Action</label>
@@ -120,10 +130,10 @@ export function AuditLogPage() {
                 {filterField('from', 'From', { type: 'date' })}
                 {filterField('to', 'To', { type: 'date' })}
                 <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
-                    <button type="submit" className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
+                    <button type="submit" className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-ink-900 px-5 font-medium text-white hover:bg-ink-700 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
                         Search
                     </button>
-                    <button type="button" onClick={() => setParams(new URLSearchParams())} className="min-h-11 rounded-md border border-ink-300 px-5 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">
+                    <button type="button" onClick={() => setParams(new URLSearchParams())} className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-white px-5 font-medium text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
                         Clear
                     </button>
                 </div>
@@ -134,61 +144,41 @@ export function AuditLogPage() {
             {loading && <p role="status" className="text-ink-600">Loading entries…</p>}
 
             {!loading && result && result.data.length === 0 && (
-                <p className="rounded-lg border border-dashed border-ink-300 p-8 text-center text-ink-600">No entries match these filters.</p>
+                <p className="rounded-xl border border-dashed border-ink-300 p-8 text-center text-ink-600">No entries match these filters.</p>
             )}
 
             {!loading && result && result.data.length > 0 && (
                 <>
-                    <div className="overflow-x-auto rounded-lg border border-ink-200 bg-white">
-                        <table className="w-full text-left text-sm">
+                    <div className={table.wrap}>
+                        <table className={`${table.table} text-sm`}>
                             <caption className="sr-only">Audit entries, newest first</caption>
-                            <thead className="bg-ink-100 text-ink-700">
+                            <thead>
                                 <tr>
-                                    <th scope="col" className="px-3 py-2">Time</th>
-                                    <th scope="col" className="px-3 py-2">Action</th>
-                                    <th scope="col" className="px-3 py-2">Actor</th>
-                                    <th scope="col" className="px-3 py-2">Target</th>
-                                    <th scope="col" className="px-3 py-2">Details</th>
-                                    <th scope="col" className="px-3 py-2">IP address</th>
+                                    <th scope="col" className={table.th}>Time</th>
+                                    <th scope="col" className={table.th}>Action</th>
+                                    <th scope="col" className={table.th}>Actor</th>
+                                    <th scope="col" className={table.th}>Target</th>
+                                    <th scope="col" className={table.th}>Details</th>
+                                    <th scope="col" className={table.th}>IP address</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-ink-200">
+                            <tbody>
                                 {result.data.map((entry) => (
-                                    <tr key={entry.id} className="align-top">
-                                        <td className="whitespace-nowrap px-3 py-2">{formatDateTime(entry.created_at)}</td>
-                                        <td className="px-3 py-2">{actions[entry.action] ?? entry.action}</td>
-                                        <td className="px-3 py-2">
-                                            {entry.actor ? (
-                                                <><span className="font-medium">{entry.actor.name}</span><br /><span className="text-ink-600">{entry.actor.email}</span></>
-                                            ) : <span className="text-ink-500">Unknown / system</span>}
+                                    <tr key={entry.id} className={`${table.row} align-top`}>
+                                        <td className={`${table.td} whitespace-nowrap text-ink-600`}>{formatDateTime(entry.created_at)}</td>
+                                        <td className={table.td}><Tag tone={actionTone(entry.action)}>{actions[entry.action] ?? entry.action}</Tag></td>
+                                        <td className={table.td}>
+                                            {entry.actor ? <Person name={entry.actor.name} detail={entry.actor.email} /> : <span className="text-ink-500">Unknown / system</span>}
                                         </td>
-                                        <td className="whitespace-nowrap px-3 py-2">{entry.target_type ? `${entry.target_type} #${entry.target_id}` : '—'}</td>
-                                        <td className="px-3 py-2"><Details entry={entry} /></td>
-                                        <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{entry.ip_address ?? '—'}</td>
+                                        <td className={`${table.td} whitespace-nowrap`}>{entry.target_type ? `${entry.target_type} #${entry.target_id}` : '—'}</td>
+                                        <td className={table.td}><Details entry={entry} /></td>
+                                        <td className={`${table.td} whitespace-nowrap font-mono text-xs text-ink-600`}>{entry.ip_address ?? '—'}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                    <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-                        <p className="text-ink-600">
-                            Page {result.meta.current_page} of {result.meta.last_page} · {result.meta.total} entries
-                        </p>
-                        <div className="flex gap-2">
-                            <button
-                                type="button" disabled={result.meta.current_page <= 1} onClick={() => goToPage(result.meta.current_page - 1)}
-                                className="min-h-11 rounded-md border border-ink-300 px-4 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-50"
-                            >
-                                Previous
-                            </button>
-                            <button
-                                type="button" disabled={result.meta.current_page >= result.meta.last_page} onClick={() => goToPage(result.meta.current_page + 1)}
-                                className="min-h-11 rounded-md border border-ink-300 px-4 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-50"
-                            >
-                                Next
-                            </button>
-                        </div>
-                    </nav>
+                    <Pager page={result.meta.current_page} lastPage={result.meta.last_page} onPage={goToPage} />
                 </>
             )}
         </section>

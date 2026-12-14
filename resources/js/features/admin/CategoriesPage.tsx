@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Alert } from '../../components/Alert';
+import { PageHeader } from '../../components/ui';
 import { SubmitButton } from '../../components/SubmitButton';
 import { inputClassName, TextField } from '../../components/TextField';
 import {
@@ -23,18 +24,15 @@ export function CategoriesPage() {
     }
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-semibold md:text-3xl">Categories</h1>
-                <p className="mt-2 text-ink-600">
-                    The ten kinds of maintenance problem. Each has one matching Skill that is renamed and deactivated with it.
-                    The default priority is shown to Managers as a baseline only.
-                </p>
-            </div>
+        <section className="space-y-5">
+            <PageHeader
+                title="Categories"
+                subtitle="The kinds of maintenance problem. Each has one matching Skill, renamed and deactivated with it. The default priority is a baseline for Managers only."
+            />
             {loadError && <Alert kind="error">{loadError}</Alert>}
             {!categories && !loadError && <p role="status" className="text-ink-600">Loading Categories…</p>}
             {categories && (
-                <ul className="grid gap-4 md:grid-cols-2" aria-label="Categories">
+                <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Categories">
                     {categories.map((category) => (
                         <li key={category.id}><CategoryCard category={category} onSaved={onSaved} /></li>
                     ))}
@@ -83,10 +81,10 @@ function CategoryCard({ category, onSaved }: { category: Category; onSaved: (cat
     const priorityError = error?.errors.default_priority?.[0];
 
     return (
-        <form onSubmit={onSubmit} aria-labelledby={`${id}-heading`} className={`space-y-4 rounded-lg border bg-white p-4 ${category.active ? 'border-ink-200' : 'border-dashed border-ink-300'}`}>
+        <form onSubmit={onSubmit} aria-labelledby={`${id}-heading`} className={`space-y-4 rounded-xl p-6 ${category.active ? 'bg-ink-50' : 'border border-dashed border-ink-300'}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id={`${id}-heading`} className={`text-lg font-semibold ${category.active ? '' : 'text-ink-500'}`}>{category.name}</h2>
-                {!category.active && <span className="rounded bg-ink-300 px-1.5 py-0.5 text-xs font-medium text-ink-900">Inactive</span>}
+                <h2 id={`${id}-heading`} className={`text-[22px] font-light ${category.active ? '' : 'text-ink-500'}`}>{category.name}</h2>
+                {!category.active && <span className="rounded-md bg-ink-200 px-2.5 py-1 text-[13px] font-medium text-ink-700">Inactive</span>}
             </div>
             {category.skill && <p className="text-sm text-ink-600">Skill: {category.skill.name}</p>}
             {notice && <Alert kind="success">{notice}</Alert>}
@@ -106,7 +104,7 @@ function CategoryCard({ category, onSaved }: { category: Category; onSaved: (cat
                 <SubmitButton busy={busy} label="Save changes" busyLabel="Saving…" />
                 <button
                     type="button" onClick={toggleActive} disabled={busy}
-                    className={`min-h-11 rounded-md border font-medium focus:outline-2 focus:outline-brand-600 disabled:opacity-60 ${category.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
+                    className={`min-h-11 rounded-lg border font-medium focus:outline-2 focus:outline-brand-600 disabled:opacity-60 ${category.active ? 'border-red-300 text-red-800 hover:bg-red-50' : 'border-green-300 text-green-800 hover:bg-green-50'}`}
                 >
                     {category.active ? 'Deactivate' : 'Reactivate'}
                 </button>

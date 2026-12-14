@@ -46,4 +46,22 @@ class FakeProvider implements AiProvider
             self::MODEL,
         );
     }
+
+    /** A fixed template filled with the report's numbers. */
+    public function summarizeReport(SummaryInput $input): SummaryAnswer
+    {
+        $data = $input->data;
+        $scope = $data['scope'];
+        $sla = $data['sla_compliance_percent']['resolution']['rate'];
+        $busiest = $data['by_category'][0]['name'] ?? null;
+
+        return new SummaryAnswer(implode(' ', array_filter([
+            "From {$scope['from']} to {$scope['to']} ({$scope['location']}, {$scope['category']}, {$scope['technician']}),",
+            "{$data['complaints']['reported']} Complaints were reported and {$data['complaints']['open']} are still open.",
+            $busiest ? "The most common Category was {$busiest}." : null,
+            $sla === null ? 'No resolution deadline fell due, so SLA compliance cannot be judged yet.' : "{$sla}% of repairs due were resolved on time.",
+            "Approved maintenance cost was {$data['maintenance_cost']['currency']} {$data['maintenance_cost']['total']},",
+            "and {$data['recurring_problems']['raised']} recurring problems were raised.",
+        ])), self::MODEL);
+    }
 }

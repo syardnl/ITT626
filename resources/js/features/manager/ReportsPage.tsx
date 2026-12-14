@@ -4,6 +4,7 @@ import { Alert } from '../../components/Alert';
 import { CHART_BLUE, CHART_LINE, Chart, ComplianceFigure, Panel, money, plural, type Compliance } from '../../components/Panels';
 import { inputClassName } from '../../components/TextField';
 import { AiAgreementPanel } from './AiAgreementPanel';
+import { AiSummaryCard } from './AiSummaryCard';
 import { ReportExports } from './ReportExports';
 import { PageHeader, StatCard, StatusTag, Tag, button } from '../../components/ui';
 import {
@@ -160,6 +161,7 @@ export function ReportsPage() {
             {error && <Alert kind="error">{error}</Alert>}
             {!report && loading && <p className="text-ink-600">Loading…</p>}
             {report && <ReportExports filters={applied} />}
+            {report && <AiSummaryCard filters={applied} />}
             {report && <ReportSections report={report} />}
             {report && <AiAgreementPanel from={report.filters.from} to={report.filters.to} />}
         </section>

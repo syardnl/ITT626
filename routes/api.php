@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\SkillController;
 use App\Http\Controllers\Api\Admin\SlaRuleController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\AiAgreementController;
+use App\Http\Controllers\Api\AiSummaryController;
 use App\Http\Controllers\Api\Auth\PasswordController;
 use App\Http\Controllers\Api\Auth\SessionController;
 use App\Http\Controllers\Api\CategoryController;
@@ -74,6 +75,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/recurring-flags/{flag}/dismiss', [RecurringFlagController::class, 'dismiss'])->whereNumber('flag');
         Route::get('/reports', ReportController::class);
         Route::get('/reports/ai-agreement', AiAgreementController::class);
+        Route::post('/reports/ai-summary', [AiSummaryController::class, 'store']);
+        Route::get('/reports/ai-summary', [AiSummaryController::class, 'show']);
         Route::post('/reports/exports', [ReportExportController::class, 'store']);
         Route::get('/reports/exports', [ReportExportController::class, 'index']);
         Route::get('/reports/exports/{export}', [ReportExportController::class, 'show'])->whereNumber('export');

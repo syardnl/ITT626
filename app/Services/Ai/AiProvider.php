@@ -10,4 +10,7 @@ interface AiProvider
 {
     /** @throws AiFailed */
     public function suggestClassification(ClassificationInput $input): ClassificationAnswer;
+
+    /** @throws AiFailed */
+    public function summarizeReport(SummaryInput $input): SummaryAnswer;
 }

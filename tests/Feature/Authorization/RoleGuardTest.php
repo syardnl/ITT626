@@ -101,6 +101,8 @@ it('admits each role to the Complaint endpoints it may call', function (string $
     'dashboard' => ['GET', '/api/v1/dashboard', [Role::Manager, Role::Administrator]],
     'report preview' => ['GET', '/api/v1/reports', [Role::Manager]],
     'AI agreement report' => ['GET', '/api/v1/reports/ai-agreement', [Role::Manager]],
+    'ask for an AI summary' => ['POST', '/api/v1/reports/ai-summary', [Role::Manager]],
+    'the latest AI summary' => ['GET', '/api/v1/reports/ai-summary', [Role::Manager]],
     'export a report' => ['POST', '/api/v1/reports/exports', [Role::Manager]],
     'my report exports' => ['GET', '/api/v1/reports/exports', [Role::Manager]],
     'a report export' => ['GET', '/api/v1/reports/exports/999999', [Role::Manager]],

@@ -4,19 +4,49 @@ namespace App\Services\Ai;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Gemini through Google's Interactions REST API (ADR 0007), with the shared ClassificationPrompt.
- * The answer is constrained by a JSON schema and still validated by the caller. Requests are not
- * stored by Google (`store: false`); thinking is kept minimal, which suits a short classification.
+ * Gemini through Google's Interactions REST API (ADR 0007), with the shared prompts. A suggestion
+ * is constrained by a JSON schema and still validated by the caller. Requests are not stored by
+ * Google (`store: false`); thinking is kept minimal, which suits these short tasks.
  */
 class GeminiProvider implements AiProvider
 {
     public const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
     public function suggestClassification(ClassificationInput $input): ClassificationAnswer
+    {
+        [$text, $model] = $this->ask(ClassificationPrompt::SYSTEM, ClassificationPrompt::user($input), [
+            'type' => 'object',
+            'properties' => [
+                // Strings, because enum is documented for strings; the caller checks the id.
+                'category_id' => ['type' => 'string', 'enum' => array_map('strval', $input->categoryIds())],
+                'priority' => ['type' => 'string', 'enum' => ClassificationPrompt::PRIORITIES],
+                'explanation' => ['type' => 'string'],
+            ],
+            'required' => ['category_id', 'priority', 'explanation'],
+        ]);
+        $answer = json_decode($text, true);
+        if (! is_array($answer)) {
+            throw new AiFailed('The AI answer was not valid JSON.');
+        }
+
+        return new ClassificationAnswer($answer['category_id'] ?? null, $answer['priority'] ?? null, $answer['explanation'] ?? null, $model);
+    }
+
+    public function summarizeReport(SummaryInput $input): SummaryAnswer
+    {
+        [$text, $model] = $this->ask(SummaryPrompt::SYSTEM, SummaryPrompt::user($input));
+
+        return new SummaryAnswer($text, $model);
+    }
+
+    /**
+     * @param  ?array<string, mixed>  $schema  JSON schema the answer must follow; null for prose
+     * @return array{0: string, 1: string} the answer's text and the model that wrote it
+     */
+    private function ask(string $system, string $user, ?array $schema = null): array
     {
         $model = config('ai.models.gemini');
         $key = config('ai.gemini_api_key');
@@ -33,34 +63,16 @@ class GeminiProvider implements AiProvider
                     || ($exception instanceof RequestException && in_array($exception->response->status(), [429, 500, 502, 503, 504], true)), throw: false)
                 ->post(self::ENDPOINT, [
                     'model' => $model,
-                    'system_instruction' => ClassificationPrompt::SYSTEM,
-                    'input' => ClassificationPrompt::user($input),
+                    'system_instruction' => $system,
+                    'input' => $user,
                     'store' => false,
                     'generation_config' => ['thinking_level' => 'minimal'],
-                    'response_format' => [
-                        'type' => 'text',
-                        'mime_type' => 'application/json',
-                        'schema' => [
-                            'type' => 'object',
-                            'properties' => [
-                                // Strings, because enum is documented for strings; the caller checks the id.
-                                'category_id' => ['type' => 'string', 'enum' => array_map('strval', $input->categoryIds())],
-                                'priority' => ['type' => 'string', 'enum' => ClassificationPrompt::PRIORITIES],
-                                'explanation' => ['type' => 'string'],
-                            ],
-                            'required' => ['category_id', 'priority', 'explanation'],
-                        ],
-                    ],
+                    ...($schema ? ['response_format' => ['type' => 'text', 'mime_type' => 'application/json', 'schema' => $schema]] : []),
                 ]);
         } catch (ConnectionException $exception) {
             throw new AiFailed('The AI service could not be reached (no connection).', previous: $exception);
         }
 
-        return $this->answerFrom($response, $model);
-    }
-
-    private function answerFrom(Response $response, string $model): ClassificationAnswer
-    {
         if ($response->failed()) {
             throw new AiFailed("The AI service could not be reached (HTTP {$response->status()}).");
         }
@@ -68,23 +80,13 @@ class GeminiProvider implements AiProvider
         if ($status !== 'completed') {
             throw new AiFailed('The AI gave no answer (status: '.(is_string($status) ? $status : 'unknown').').');
         }
-
         $text = collect($response->json('steps') ?? [])
             ->where('type', 'model_output')
             ->flatMap(fn ($step) => $step['content'] ?? [])
             ->where('type', 'text')
             ->pluck('text')
             ->implode('');
-        $answer = json_decode($text, true);
-        if (! is_array($answer)) {
-            throw new AiFailed('The AI answer was not valid JSON.');
-        }
 
-        return new ClassificationAnswer(
-            $answer['category_id'] ?? null,
-            $answer['priority'] ?? null,
-            $answer['explanation'] ?? null,
-            is_string($response->json('model')) ? $response->json('model') : $model,
-        );
+        return [$text, is_string($response->json('model')) ? $response->json('model') : $model];
     }
 }

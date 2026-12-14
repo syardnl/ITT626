@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { Alert } from '../../components/Alert';
 import { CHART_BLUE, CHART_LINE, Chart, ComplianceFigure, Panel, money, plural, type Compliance } from '../../components/Panels';
 import { inputClassName } from '../../components/TextField';
+import { AiAgreementPanel } from './AiAgreementPanel';
 import { ReportExports } from './ReportExports';
 import { PageHeader, StatCard, StatusTag, Tag, button } from '../../components/ui';
 import {
@@ -160,6 +161,7 @@ export function ReportsPage() {
             {!report && loading && <p className="text-ink-600">Loading…</p>}
             {report && <ReportExports filters={applied} />}
             {report && <ReportSections report={report} />}
+            {report && <AiAgreementPanel from={report.filters.from} to={report.filters.to} />}
         </section>
     );
 }

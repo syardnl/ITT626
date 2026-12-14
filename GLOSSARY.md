@@ -89,6 +89,10 @@ _Avoid_: Severity, urgency
 An advisory Category and Priority for a new Complaint, made in the background by the AI provider and shown only to Managers. Pending, succeeded, failed or unavailable; it never changes the Complaint.
 _Avoid_: AI classification, AI priority (the Manager classifies)
 
+**AI Agreement**:
+How often the latest AI Suggestion made before a Complaint's first classification matched the Manager's Category and Priority, over the Complaints first classified in a date range. Shown with the sample size, exclusions and coverage.
+_Avoid_: AI accuracy (the Manager's decision is not verified ground truth)
+
 **Affected Units**:
 How many Units a problem affects: one, several (2–10) or many (more than 10, or a whole Block).
 

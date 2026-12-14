@@ -22,8 +22,8 @@ export function AssignmentPanel({ complaint, onChanged }: Props) {
     const canAssign = assignable.includes(complaint.status);
 
     return (
-        <section aria-labelledby="assignment-heading" className="space-y-3 rounded-md border border-ink-200 bg-white p-4">
-            <h2 id="assignment-heading" className="text-lg font-semibold">Technician</h2>
+        <section aria-labelledby="assignment-heading" className="space-y-3 rounded-xl bg-ink-50 p-5">
+            <h2 id="assignment-heading" className="text-[22px] font-light text-ink-900">Technician</h2>
             {current ? (
                 <p>
                     <span className="font-medium">{current.technician.name}</span>
@@ -36,7 +36,7 @@ export function AssignmentPanel({ complaint, onChanged }: Props) {
             {canAssign && complaint.category && (
                 <button
                     type="button" onClick={() => setOpen(true)}
-                    className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
+                    className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-ink-900 px-5 font-medium text-white hover:bg-ink-700 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                 >
                     {current ? 'Reassign' : 'Assign Technician'}
                 </button>
@@ -108,7 +108,7 @@ function AssignDialog({ complaint, reassigning, onClose, onAssigned }: DialogPro
     return (
         <dialog
             ref={dialog} onClose={onClose} aria-labelledby="assign-heading"
-            className="m-auto w-full max-w-2xl rounded-md p-0 backdrop:bg-ink-900/50"
+            className="m-auto w-full max-w-2xl rounded-lg p-0 backdrop:bg-ink-900/50"
         >
             <form onSubmit={submit} noValidate className="max-h-[90vh] space-y-4 overflow-y-auto p-4 sm:p-6">
                 <h2 id="assign-heading" className="text-xl font-semibold">{title}</h2>
@@ -139,7 +139,7 @@ function AssignDialog({ complaint, reassigning, onClose, onAssigned }: DialogPro
 
                 {/* Also when the server found them at capacity after the list loaded. */}
                 {(chosen?.at_capacity || fieldError('override_capacity') || fieldError('override_reason')) && (
-                    <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3">
+                    <div className="space-y-2 rounded-lg border border-sun bg-[#fef5de] p-3">
                         <label className="flex min-h-11 items-center gap-3">
                             <input type="checkbox" className="size-5" checked={override} onChange={(e) => setOverride(e.target.checked)} />
                             Assign anyway, above {chosen?.technician.name ?? 'the Technician'}’s maximum tasks
@@ -162,13 +162,13 @@ function AssignDialog({ complaint, reassigning, onClose, onAssigned }: DialogPro
                 <div className="flex flex-wrap gap-3">
                     <button
                         type="submit" disabled={busy || technicianId === null}
-                        className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60"
+                        className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-ink-900 px-5 font-medium text-white hover:bg-ink-700 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60"
                     >
                         {busy ? 'Saving…' : title}
                     </button>
                     <button
                         type="button" onClick={() => dialog.current?.close()}
-                        className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
+                        className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-white px-5 font-medium text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
                     >
                         Cancel
                     </button>
@@ -185,7 +185,7 @@ function CandidateCard({ candidate, checked, onChoose }: { candidate: Technician
     return (
         <label
             htmlFor={id}
-            className={`flex gap-3 rounded-md border p-3 ${checked ? 'border-brand-600 ring-2 ring-brand-600' : 'border-ink-200'} ${candidate.current_assignee ? 'opacity-70' : 'cursor-pointer'}`}
+            className={`flex gap-3 rounded-lg border p-3 ${checked ? 'border-brand-600 ring-2 ring-brand-600' : 'border-ink-200'} ${candidate.current_assignee ? 'opacity-70' : 'cursor-pointer'}`}
         >
             <input id={id} type="radio" name="technician" className="mt-1 size-5 shrink-0" checked={checked} onChange={onChoose} disabled={candidate.current_assignee} />
             <span className="block space-y-1">
@@ -196,7 +196,7 @@ function CandidateCard({ candidate, checked, onChoose }: { candidate: Technician
                 </span>
                 <span className="block text-sm text-ink-700">{candidate.reasons.join(' · ')}</span>
                 {candidate.warnings.map((warning) => (
-                    <span key={warning} className="block text-sm font-medium text-amber-900">⚠ {warning}</span>
+                    <span key={warning} className="block text-sm font-medium text-ink-900">⚠ {warning}</span>
                 ))}
             </span>
         </label>

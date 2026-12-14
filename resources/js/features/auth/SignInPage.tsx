@@ -38,7 +38,8 @@ export function SignInPage() {
     return (
         <AuthLayout>
             <form onSubmit={onSubmit} className="space-y-4" noValidate>
-                <h1 className="text-2xl font-semibold">Sign in</h1>
+                {/* No visible heading on the compact card; screen readers still get one. */}
+                <h1 className="sr-only">Sign in</h1>
                 <TextField
                     id="email" label="Email" type="email" autoComplete="username" required
                     value={email} onChange={(e) => setEmail(e.target.value)} error={message}
@@ -48,13 +49,13 @@ export function SignInPage() {
                     value={password} onChange={(e) => setPassword(e.target.value)}
                 />
                 <SubmitButton busy={submitting} label="Sign in" busyLabel="Signing in…" />
-                <p className="text-sm">
-                    <Link to="/forgot-password" className="font-medium text-brand-700 underline hover:text-brand-900">
-                        Forgot your password?
+                <p className="text-right text-sm">
+                    <Link to="/forgot-password" className="font-medium text-brand-700 hover:underline">
+                        Forgot password?
                     </Link>
                 </p>
-                <p className="text-sm text-ink-600">
-                    Accounts are created by the management office. Visit the counter if you need one.
+                <p className="text-center text-[13px] text-ink-500">
+                    No account? Accounts are created by the management office. Visit the counter if you need one.
                 </p>
             </form>
         </AuthLayout>

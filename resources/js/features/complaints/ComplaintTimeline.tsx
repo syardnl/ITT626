@@ -19,7 +19,7 @@ interface Props {
 export function ComplaintTimeline({ complaintId, timeline, commenting, onCommented }: Props) {
     return (
         <section aria-labelledby="timeline-heading">
-            <h2 id="timeline-heading" className="text-lg font-semibold">Timeline</h2>
+            <h2 id="timeline-heading" className="text-[22px] font-light text-ink-900">Timeline</h2>
             <ol className="mt-2 space-y-4 border-l-2 border-ink-200 pl-4">
                 {timeline.map((entry) => (
                     <li key={`${entry.type}-${entry.id}`}>
@@ -62,11 +62,11 @@ export function ComplaintTimeline({ complaintId, timeline, commenting, onComment
                                 {entry.override_reason && <p className="text-sm">Above maximum tasks: {entry.override_reason}</p>}
                             </>
                         ) : (
-                            <div className={`rounded-md p-3 ${entry.visibility === 'internal' ? 'border border-amber-300 bg-amber-50' : 'border border-ink-200 bg-white'}`}>
+                            <div className={`rounded-lg p-3 ${entry.visibility === 'internal' ? 'border border-sun bg-[#fef5de]' : 'border border-ink-200 bg-white'}`}>
                                 <p className="text-sm text-ink-600">
                                     <span className="font-medium text-ink-900">{entry.author.name}</span>
                                     {entry.author.role && ` (${roleLabel[entry.author.role]})`} · {formatDateTime(entry.at)}
-                                    {entry.visibility === 'internal' && <span className="ml-2 rounded bg-amber-200 px-2 py-0.5 text-xs font-medium text-amber-900">Internal: staff only</span>}
+                                    {entry.visibility === 'internal' && <span className="ml-2 rounded-md bg-sun px-2 py-0.5 text-xs font-medium text-ink-900">Internal: staff only</span>}
                                 </p>
                                 <p className="mt-1 whitespace-pre-line">{entry.body}</p>
                             </div>

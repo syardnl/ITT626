@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Bell } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { fetchNotifications, notificationsChanged } from '../lib/notifications';
 
@@ -8,8 +9,7 @@ const REFRESH_MS = 60_000;
  * The header bell: the unread count, fetched on every page change and every minute while
  * signed in (it unmounts on sign-out, which stops the timer). Links to the notifications page.
  */
-/** `onBrand` styles it for the teal banner; `plain` for a white bar. */
-export function NotificationBell({ to, tone = 'plain' }: { to: string; tone?: 'plain' | 'onBrand' }) {
+export function NotificationBell({ to }: { to: string }) {
     const { pathname } = useLocation();
     const [unread, setUnread] = useState(0);
 
@@ -35,18 +35,11 @@ export function NotificationBell({ to, tone = 'plain' }: { to: string; tone?: 'p
     return (
         <Link
             to={to} aria-label={label} title={label}
-            className={`relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border focus:outline-2 ${
-                tone === 'onBrand'
-                    ? 'border-white/35 bg-white/10 text-white hover:bg-white/20 focus:outline-white'
-                    : 'border-ink-300 hover:bg-ink-100 focus:outline-brand-600'
-            }`}
+            className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink-900 hover:bg-ink-100 focus:outline-2 focus:outline-brand-600"
         >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-            </svg>
+            <Bell aria-hidden="true" className="size-[22px]" strokeWidth={1.75} />
             {unread > 0 && (
-                <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-red-700 px-1 text-center text-xs font-semibold leading-5 text-white">
+                <span aria-hidden="true" className="absolute right-1 top-1 min-w-4.5 rounded-full border-2 border-ink-50 bg-brand-600 px-1 text-center text-[10px] font-semibold leading-3.5 text-white">
                     {unread > 99 ? '99+' : unread}
                 </span>
             )}

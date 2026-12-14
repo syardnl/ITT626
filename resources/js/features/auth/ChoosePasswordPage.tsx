@@ -53,12 +53,12 @@ export function ChoosePasswordPage({ purpose }: { purpose: keyof typeof copy }) 
 
     return (
         <AuthLayout>
-            <form onSubmit={onSubmit} className="space-y-4" noValidate>
-                <h1 className="text-2xl font-semibold">{copy[purpose].title}</h1>
+            <form onSubmit={onSubmit} className="space-y-5" noValidate>
+                <h1 className="text-[34px] font-light leading-tight tracking-tight">{copy[purpose].title}</h1>
                 {done ? (
                     <>
                         <Alert kind="success">{done}</Alert>
-                        <Link to="/login" className="inline-flex min-h-11 items-center font-medium text-brand-700 underline hover:text-brand-900">
+                        <Link to="/login" className="inline-flex min-h-11 items-center font-medium text-brand-700 hover:underline">
                             Go to sign in
                         </Link>
                     </>

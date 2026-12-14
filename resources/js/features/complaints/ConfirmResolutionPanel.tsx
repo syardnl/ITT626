@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert } from '../../components/Alert';
 import { inputClassName } from '../../components/TextField';
@@ -48,15 +49,15 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
     }
 
     return (
-        <section aria-labelledby="confirm-heading" className="space-y-4 rounded-md border border-green-200 bg-green-50 p-4">
-            <h2 id="confirm-heading" className="text-lg font-semibold">Is the problem fixed?</h2>
-            <p className="text-sm">
+        <section aria-labelledby="confirm-heading" className="space-y-4 rounded-xl bg-ink-900 p-6 text-white">
+            <h2 id="confirm-heading" className="text-[26px] font-light">Is it fixed?</h2>
+            <p className="text-sm leading-relaxed text-ink-300">
                 The management office approved the repair{complaint.resolved_at && ` on ${formatDateTime(complaint.resolved_at)}`}.
                 Please check it, then confirm or tell us it is not fixed. If you do not answer within 7 days, the Complaint closes by itself.
             </p>
 
             {record && (
-                <div className="space-y-3 rounded-md bg-white p-3">
+                <div className="space-y-3 rounded-xl bg-white p-4 text-ink-900">
                     <div>
                         <h3 className="text-sm font-medium">What was repaired</h3>
                         <p className="whitespace-pre-line">{record.repair_result}</p>
@@ -90,14 +91,14 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
                             className={`${inputClassName} py-2`}
                         />
                         {fieldError('reason')
-                            ? <p id="resident-return-reason-error" className="text-sm text-red-700">{fieldError('reason')}</p>
-                            : <p id="resident-return-reason-hint" className="text-sm text-ink-600">The same Technician will come back to look at it.</p>}
+                            ? <p id="resident-return-reason-error" className="text-sm text-coral">{fieldError('reason')}</p>
+                            : <p id="resident-return-reason-hint" className="text-sm text-ink-300">The same Technician will come back to look at it.</p>}
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        <button type="submit" disabled={busy} className="min-h-11 rounded-md bg-amber-700 px-5 font-medium text-white hover:bg-amber-800 focus:outline-2 focus:outline-offset-2 focus:outline-amber-600 disabled:opacity-60">
+                        <button type="submit" disabled={busy} className="min-h-11 rounded-xl bg-coral px-5 font-medium text-ink-900 hover:brightness-95 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:opacity-60">
                             {busy ? 'Sending…' : 'Send it back'}
                         </button>
-                        <button type="button" onClick={() => { setReturning(false); setError(null); }} disabled={busy} className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60">
+                        <button type="button" onClick={() => { setReturning(false); setError(null); }} disabled={busy} className="min-h-11 rounded-xl border border-white/40 px-5 font-medium text-white hover:bg-white/10 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:opacity-60">
                             Cancel
                         </button>
                     </div>
@@ -108,17 +109,18 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
                         <legend className="text-sm font-medium">How was the repair? (optional)</legend>
                         <div className="mt-1 flex flex-wrap gap-2">
                             {scores.map((value) => (
-                                <label key={value} className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 font-medium focus-within:outline-2 focus-within:outline-brand-600 ${score === value ? 'border-green-700 bg-green-700 text-white' : 'border-ink-300 bg-white hover:bg-ink-50'}`}>
+                                <label key={value} className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10 focus-within:outline-2 focus-within:outline-white">
                                     <input type="radio" name="rating" value={value} checked={score === value} onChange={() => setScore(value)} className="sr-only" />
-                                    {value}<span className="sr-only"> out of 5</span>
+                                    <Star aria-hidden="true" className={`size-7 ${score !== null && value <= score ? 'fill-sun text-sun' : 'text-ink-400'}`} strokeWidth={1.5} />
+                                    <span className="sr-only">{value} out of 5</span>
                                 </label>
                             ))}
                             {score !== null && (
-                                <button type="button" onClick={() => setScore(null)} className="min-h-11 px-2 text-sm text-brand-700 underline">Clear</button>
+                                <button type="button" onClick={() => setScore(null)} className="min-h-11 px-2 text-sm text-white underline">Clear</button>
                             )}
                         </div>
-                        <p className="mt-1 text-sm text-ink-600">1 is poor, 5 is excellent. The management office sees your rating; the Technician does not.</p>
-                        {fieldError('rating') && <p className="text-sm text-red-700">{fieldError('rating')}</p>}
+                        <p className="mt-1 text-sm text-ink-300">1 is poor, 5 is excellent. The management office sees your rating; the Technician does not.</p>
+                        {fieldError('rating') && <p className="text-sm text-coral">{fieldError('rating')}</p>}
                     </fieldset>
                     {/* Feedback is kept with the Rating, so it is offered once a score is chosen. */}
                     {score !== null && <div className="space-y-1">
@@ -128,14 +130,14 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
                             aria-invalid={fieldError('feedback') ? true : undefined}
                             className={`${inputClassName} py-2`}
                         />
-                        {fieldError('feedback') && <p className="text-sm text-red-700">{fieldError('feedback')}</p>}
+                        {fieldError('feedback') && <p className="text-sm text-coral">{fieldError('feedback')}</p>}
                     </div>}
-                    <div className="flex flex-wrap gap-3">
-                        <button type="submit" disabled={busy} className="min-h-11 rounded-md bg-green-700 px-5 font-medium text-white hover:bg-green-800 focus:outline-2 focus:outline-offset-2 focus:outline-green-600 disabled:opacity-60">
-                            {busy ? 'Confirming…' : 'Yes, it is fixed'}
+                    <div className="flex flex-col gap-3">
+                        <button type="submit" disabled={busy} className="min-h-12 rounded-xl bg-lime px-5 font-medium text-ink-900 hover:brightness-95 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:opacity-60">
+                            {busy ? 'Confirming…' : 'Yes, it’s fixed'}
                         </button>
-                        <button type="button" onClick={() => { setReturning(true); setError(null); }} disabled={busy} className="min-h-11 rounded-md border border-amber-600 bg-white px-4 font-medium text-amber-900 hover:bg-amber-50 focus:outline-2 focus:outline-offset-2 focus:outline-amber-600 disabled:opacity-60">
-                            No, it is not fixed
+                        <button type="button" onClick={() => { setReturning(true); setError(null); }} disabled={busy} className="min-h-12 rounded-xl border border-white/40 px-5 font-medium text-white hover:bg-white/10 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:opacity-60">
+                            No, the problem is still there
                         </button>
                     </div>
                 </form>
@@ -147,8 +149,8 @@ export function ConfirmResolutionPanel({ complaint, onChanged }: Props) {
 /** The Rating given at confirmation: the reporter's own, or the office reading it. */
 export function RatingGiven({ rating, byYou }: { rating: Rating; byYou: boolean }) {
     return (
-        <section aria-labelledby="rating-heading" className="rounded-md border border-ink-200 bg-white p-4">
-            <h2 id="rating-heading" className="text-lg font-semibold">{byYou ? 'Your rating' : 'Resident rating'}</h2>
+        <section aria-labelledby="rating-heading" className="rounded-xl bg-ink-50 p-5">
+            <h2 id="rating-heading" className="text-[22px] font-light text-ink-900">{byYou ? 'Your rating' : 'Resident rating'}</h2>
             <p className="mt-1"><span className="font-medium">{rating.score} out of 5</span> · {formatDateTime(rating.rated_at)}</p>
             {rating.feedback && <p className="mt-1 whitespace-pre-line">{rating.feedback}</p>}
         </section>

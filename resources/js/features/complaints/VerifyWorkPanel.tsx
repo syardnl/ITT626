@@ -40,8 +40,8 @@ export function VerifyWorkPanel({ complaint, onChanged }: Props) {
     }
 
     return (
-        <section aria-labelledby="verify-heading" className="space-y-4 rounded-md border border-brand-200 bg-brand-50 p-4">
-            <h2 id="verify-heading" className="text-lg font-semibold">Verify work</h2>
+        <section aria-labelledby="verify-heading" className="space-y-4 rounded-xl bg-brand-100 p-5">
+            <h2 id="verify-heading" className="text-[22px] font-light text-ink-900">Verify work</h2>
             <p className="text-sm">{record.technician.name} completed Maintenance Record {record.attempt}. Check the repair, then approve it or return it.</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -57,7 +57,7 @@ export function VerifyWorkPanel({ complaint, onChanged }: Props) {
                 </div>
             </div>
 
-            <div className="space-y-2 rounded-md bg-white p-3"><RecordDetails record={record} /></div>
+            <div className="space-y-2 rounded-lg bg-white p-3"><RecordDetails record={record} /></div>
 
             {error && !reasonError && <Alert kind="error">{error.message}{[403, 404, 409].includes(error.status) && ' Reload the page to see the latest.'}</Alert>}
 
@@ -76,20 +76,20 @@ export function VerifyWorkPanel({ complaint, onChanged }: Props) {
                             : <p id="return-reason-hint" className="text-sm text-ink-600">{record.technician.name} sees this. The reporter does not.</p>}
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        <button type="submit" disabled={busy} className="min-h-11 rounded-md bg-amber-700 px-5 font-medium text-white hover:bg-amber-800 focus:outline-2 focus:outline-offset-2 focus:outline-amber-600 disabled:opacity-60">
+                        <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-coral px-5 font-medium text-ink-900 hover:brightness-95 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60">
                             {busy ? 'Returning…' : `Return to ${record.technician.name}`}
                         </button>
-                        <button type="button" onClick={() => { setReturning(false); setError(null); }} className="min-h-11 rounded-md border border-ink-300 bg-white px-4 font-medium hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
+                        <button type="button" onClick={() => { setReturning(false); setError(null); }} className="min-h-11 inline-flex items-center justify-center gap-2 rounded-[14px] bg-white px-5 font-medium text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
                             Cancel
                         </button>
                     </div>
                 </form>
             ) : (
                 <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => send('approve')} disabled={busy} className="min-h-11 rounded-md bg-green-700 px-5 font-medium text-white hover:bg-green-800 focus:outline-2 focus:outline-offset-2 focus:outline-green-600 disabled:opacity-60">
+                    <button type="button" onClick={() => send('approve')} disabled={busy} className="min-h-11 rounded-lg bg-ink-900 px-5 font-medium text-white hover:bg-ink-700 focus:outline-2 focus:outline-offset-2 focus:outline-green-600 disabled:opacity-60">
                         {busy ? 'Approving…' : 'Approve: mark Resolved'}
                     </button>
-                    <button type="button" onClick={() => setReturning(true)} disabled={busy} className="min-h-11 rounded-md border border-amber-600 bg-white px-4 font-medium text-amber-900 hover:bg-amber-50 focus:outline-2 focus:outline-offset-2 focus:outline-amber-600 disabled:opacity-60">
+                    <button type="button" onClick={() => setReturning(true)} disabled={busy} className="min-h-11 rounded-lg border border-ink-900 bg-white px-4 font-medium text-ink-900 hover:bg-ink-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 disabled:opacity-60">
                         Return the work
                     </button>
                 </div>

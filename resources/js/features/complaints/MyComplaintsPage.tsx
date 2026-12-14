@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { Plus } from 'lucide-react';
 import { Alert } from '../../components/Alert';
+import { ComplaintCard, shortDate } from '../../components/ComplaintCard';
+import { Pager, PageHeader, PriorityTag, StatusTag, Tabs, button } from '../../components/ui';
 import {
-    api, categoryName, complaintStatusLabel, formatDateTime, priorityLabel, toApiError,
+    api, categoryName, propertyTimeZone, toApiError,
     type Complaint, type ComplaintSummary, type Paginated,
 } from '../../lib/api';
 
@@ -39,34 +42,24 @@ export function MyComplaintsPage() {
     }
 
     return (
-        <section>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold">My Complaints</h1>
-                <Link to="/resident/complaints/new" className="inline-flex min-h-11 items-center rounded-md bg-brand-700 px-4 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">
-                    Report a problem
+        <section className="space-y-5">
+            <PageHeader title="My complaints" subtitle="Everything you reported or follow">
+                <Tabs label="Which Complaints" options={tabs.map((tab) => ({ value: tab.scope, label: tab.label }))} value={scope} onChange={choose} />
+                <Link to="/resident/complaints/new" className={button.primary}>
+                    <Plus aria-hidden="true" className="size-[18px]" /> Report a problem
                 </Link>
-            </div>
-
-            <nav aria-label="Which Complaints" className="mt-4 flex gap-2">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.scope} type="button" onClick={() => choose(tab.scope)} aria-current={scope === tab.scope ? 'page' : undefined}
-                        className={`min-h-11 rounded-md px-4 font-medium focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 ${scope === tab.scope ? 'bg-ink-900 text-white' : 'border border-ink-300 bg-white hover:bg-ink-50'}`}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </nav>
+            </PageHeader>
 
             {awaitingOnly && (
-                <p className="mt-4 text-sm">
+                <p className="text-sm">
                     Showing Resolved Complaints waiting for your answer.{' '}
-                    <button type="button" onClick={() => choose('mine')} className="font-medium text-brand-700 underline">Show all</button>
+                    <button type="button" onClick={() => choose('mine')} className={`${button.link} min-h-11`}>Show all</button>
                 </p>
             )}
-            {error && <div className="mt-4"><Alert kind="error">{error}</Alert></div>}
+            {error && <Alert kind="error">{error}</Alert>}
+            {!result && !error && <p className="text-ink-600">Loading…</p>}
             {result && result.data.length === 0 && (
-                <p className="mt-6 text-ink-600">
+                <p className="rounded-xl bg-ink-50 p-6 text-ink-600">
                     {awaitingOnly ? 'Nothing is waiting for your answer.'
                         : scope === 'mine'
                         ? 'You have not reported any problems yet.'
@@ -75,33 +68,28 @@ export function MyComplaintsPage() {
             )}
 
             {result && result.data.length > 0 && (
-                <ul className="mt-6 divide-y divide-ink-200 rounded-md border border-ink-200 bg-white">
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {result.data.map((complaint) => (
-                        <li key={complaint.id}>
-                            <Link to={`/resident/complaints/${complaint.id}`} className="block p-4 hover:bg-ink-50 focus:outline-2 focus:outline-brand-600">
-                                <p className="font-medium">{complaint.title}</p>
-                                <p className="mt-1 text-sm text-ink-600">
-                                    {complaint.reference_no}
-                                    {'location' in complaint ? ` · ${complaint.location.name}` : ` · ${categoryName(complaint.category)}`}
-                                    {' · '}{formatDateTime(complaint.created_at)}
-                                </p>
-                                <p className="mt-1 text-sm">
-                                    <span className="font-medium">{complaintStatusLabel[complaint.status]}</span>
-                                    {'priority' in complaint && ` · ${priorityLabel[complaint.priority]} priority`}
-                                </p>
-                            </Link>
-                        </li>
+                        <ComplaintCard
+                            key={complaint.id}
+                            to={`/resident/complaints/${complaint.id}`}
+                            highlight={complaint.status === 'resolved' && scope === 'mine'}
+                            tags={<>
+                                <StatusTag status={complaint.status} />
+                                {'priority' in complaint && <PriorityTag priority={complaint.priority} />}
+                            </>}
+                            title={complaint.title}
+                            description={complaint.status === 'resolved' && scope === 'mine'
+                                ? 'Repair finished. Please check and confirm it is fixed.'
+                                : `${scope === 'following' ? 'Following · ' : ''}${'location' in complaint ? `${complaint.location.name} · ` : ''}${categoryName(complaint.category)}`}
+                            date={shortDate(complaint.created_at, propertyTimeZone)}
+                            extras={<span className="text-ink-500">{complaint.reference_no}</span>}
+                        />
                     ))}
-                </ul>
+                </div>
             )}
 
-            {result && result.meta.last_page > 1 && (
-                <nav aria-label="Pages" className="mt-4 flex items-center gap-3">
-                    <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="min-h-11 rounded-md border border-ink-300 px-4 disabled:opacity-50">Previous</button>
-                    <span className="text-sm">Page {result.meta.current_page} of {result.meta.last_page}</span>
-                    <button type="button" disabled={page >= result.meta.last_page} onClick={() => setPage(page + 1)} className="min-h-11 rounded-md border border-ink-300 px-4 disabled:opacity-50">Next</button>
-                </nav>
-            )}
+            {result && <Pager page={result.meta.current_page} lastPage={result.meta.last_page} onPage={setPage} />}
         </section>
     );
 }

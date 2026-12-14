@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 
 const tone = {
-    error: 'border-red-300 bg-red-50 text-red-800',
-    success: 'border-green-300 bg-green-50 text-green-800',
-    warning: 'border-amber-300 bg-amber-50 text-amber-900',
+    error: 'border-coral bg-[#fdecea] text-red-900',
+    success: 'border-lime bg-[#e6f7f4] text-ink-900',
+    warning: 'border-sun bg-[#fef5de] text-ink-900',
 };
 
 export function Alert({ kind, children }: { kind: keyof typeof tone; children: ReactNode }) {
     return (
-        <p role={kind === 'error' ? 'alert' : 'status'} className={`rounded-md border p-3 text-sm ${tone[kind]}`}>
+        <p role={kind === 'error' ? 'alert' : 'status'} className={`rounded-xl border p-3.5 text-sm ${tone[kind]}`}>
             {children}
         </p>
     );

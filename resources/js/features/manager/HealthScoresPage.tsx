@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert } from '../../components/Alert';
+import { PageHeader } from '../../components/ui';
 import { api, toApiError } from '../../lib/api';
 
 interface Penalties {
@@ -36,9 +37,9 @@ interface HealthGroup {
 
 /** Bands for reading a score at a glance; a project choice, not part of formula v1. */
 function band(score: number): { label: string; className: string; stroke: string } {
-    if (score >= 80) return { label: 'Good', className: 'bg-green-100 text-green-900', stroke: '#15803d' };
-    if (score >= 60) return { label: 'Fair', className: 'bg-amber-100 text-amber-900', stroke: '#b45309' };
-    return { label: 'Poor', className: 'bg-red-100 text-red-900', stroke: '#b91c1c' };
+    if (score >= 80) return { label: 'Healthy', className: 'bg-lime text-ink-900', stroke: '#0e979e' };
+    if (score >= 60) return { label: 'Fair', className: 'bg-brand-200 text-ink-900', stroke: '#45bdc3' };
+    return { label: 'Needs attention', className: 'bg-sun text-ink-900', stroke: '#193456' };
 }
 
 const formatDay = (date: string) =>
@@ -58,22 +59,19 @@ export function HealthScoresPage() {
     }, []);
 
     return (
-        <section className="mx-auto max-w-5xl space-y-6">
-            <div>
-                <h1 className="text-2xl font-semibold md:text-3xl">Health scores</h1>
-                <p className="mt-1 text-ink-600">
-                    A score out of 100 for each Block and for the Shared Areas, from the Complaints reported in the last 90 days.
-                    Recalculated every night after the recurring problem check.
-                </p>
-            </div>
+        <section className="space-y-5">
+            <PageHeader
+                title="Health scores"
+                subtitle="How well each Block and the Shared Areas are doing, from complaints, repeats and SLA results · last 90 days. Recalculated every night."
+            />
             {error && <Alert kind="error">{error}</Alert>}
             {!groups && !error && <p className="text-ink-600">Loading…</p>}
             {groups && (
-                <ul className="grid gap-4 md:grid-cols-2">
+                <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                     {groups.map((group) => <li key={group.key}><ScoreCard group={group} /></li>)}
                 </ul>
             )}
-            <p className="text-sm text-ink-600">
+            <p className="rounded-xl bg-ink-50 p-5 text-sm leading-relaxed text-ink-600">
                 Formula v1: 100 minus five penalties of up to 20 points each. Volume is 1 point per Complaint; Critical is
                 5 per Critical Complaint; Recurring is 5 per active recurring problem; Resolution is 20 × average repair
                 hours ÷ 72; Breaches is 20 × the share of Complaints with an SLA breach. The score is not adjusted for
@@ -84,16 +82,19 @@ export function HealthScoresPage() {
 }
 
 function ScoreCard({ group }: { group: HealthGroup }) {
-    const title = group.block ? `Block ${group.name}` : group.name;
+    const title = group.block && !/^block\b/i.test(group.name) ? `Block ${group.name}` : group.name;
     const latest = group.latest;
 
     return (
-        <article className="h-full rounded-md border border-ink-200 bg-white p-4" aria-labelledby={`health-${group.key}`}>
-            <h2 id={`health-${group.key}`} className="text-lg font-semibold">{title}</h2>
+        <article className="flex h-full flex-col gap-4 rounded-xl bg-ink-50 p-5" aria-labelledby={`health-${group.key}`}>
+            <div className="flex items-start justify-between gap-2">
+                <h2 id={`health-${group.key}`} className="text-[22px] font-light text-ink-900">{title}</h2>
+                {latest?.score != null && <span className={`whitespace-nowrap rounded-md px-2.5 py-1 text-[13px] font-medium ${band(latest.score).className}`}>{band(latest.score).label}</span>}
+            </div>
             {!latest && <p className="mt-2 text-ink-600">Not scored yet. The first score appears after the nightly calculation.</p>}
             {latest && latest.score === null && (
                 <p className="mt-2">
-                    <span className="rounded bg-ink-100 px-2 py-0.5 font-medium">Insufficient data</span>
+                    <span className="rounded-md bg-ink-200 px-2.5 py-1 text-[13px] font-medium">Insufficient data</span>
                     <span className="ml-2 text-sm text-ink-600">No Complaints in the last 90 days · {formatDay(latest.snapshot_date)}</span>
                 </p>
             )}
@@ -122,20 +123,26 @@ function Score({ snapshot, score }: { snapshot: Snapshot; score: number }) {
 
     return (
         <>
-            <p className="mt-2 flex flex-wrap items-baseline gap-2">
-                <span className="text-4xl font-semibold">{points(score)}</span>
-                <span className="text-ink-600">/ 100</span>
-                <span className={`rounded px-2 py-0.5 text-sm font-medium ${look.className}`}>{look.label}</span>
-                <span className="text-sm text-ink-600">{formatDay(snapshot.snapshot_date)} · formula v{snapshot.formula_version}</span>
-            </p>
-            <table className="mt-3 w-full text-sm">
+            <Ring score={score} stroke={look.stroke} />
+            <dl className="grid grid-cols-3 gap-2">
+                {([['Complaints', c.complaints], ['Repeats', c.active_recurring_problems], ['Breached', c.breached_complaints]] as const).map(([label, value]) => (
+                    <div key={label} className="flex flex-col-reverse rounded-xl bg-white px-3 py-2.5">
+                        <dt className="text-[11px] text-ink-500">{label}</dt>
+                        <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <details className="text-sm">
+                <summary className="min-h-11 cursor-pointer py-2.5 font-medium">How it's scored</summary>
+                <p className="text-ink-600">{formatDay(snapshot.snapshot_date)} · formula v{snapshot.formula_version}</p>
+            <table className="mt-2 w-full text-sm">
                 <caption className="sr-only">Penalties taken from 100</caption>
                 <thead className="text-left text-ink-600">
                     <tr><th scope="col" className="py-1 font-medium">Penalty</th><th scope="col" className="py-1 font-medium">Based on</th><th scope="col" className="py-1 text-right font-medium">Points (max 20)</th></tr>
                 </thead>
                 <tbody>
                     {rows.map((row) => (
-                        <tr key={row.label} className="border-t border-ink-100">
+                        <tr key={row.label} className="border-t border-ink-200">
                             <th scope="row" className="py-1 text-left font-medium">{row.label}</th>
                             <td className="py-1 text-ink-700">{row.detail}</td>
                             <td className="py-1 text-right tabular-nums">−{points(row.penalty)}</td>
@@ -143,7 +150,26 @@ function Score({ snapshot, score }: { snapshot: Snapshot; score: number }) {
                     ))}
                 </tbody>
             </table>
+            </details>
         </>
+    );
+}
+
+/** The score as a ring out of 100, with the number in the middle; the number is the text, the ring decoration. */
+function Ring({ score, stroke }: { score: number; stroke: string }) {
+    const r = 70;
+    const length = 2 * Math.PI * r;
+    return (
+        <div className="relative mx-auto size-44">
+            <svg viewBox="0 0 170 170" className="size-full -rotate-90" aria-hidden="true">
+                <circle cx="85" cy="85" r={r} fill="none" stroke="#dde5ec" strokeWidth="16" />
+                <circle cx="85" cy="85" r={r} fill="none" stroke={stroke} strokeWidth="16" strokeLinecap="butt" strokeDasharray={`${(score / 100) * length} ${length}`} />
+            </svg>
+            <p className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-5xl font-light leading-none tabular-nums">{points(score)}</span>
+                <span className="mt-1 text-xs text-ink-500">of 100</span>
+            </p>
+        </div>
     );
 }
 
@@ -173,12 +199,12 @@ function Trend({ title, trend }: { title: string; trend: HealthGroup['trend'] })
     const last = scored.at(-1);
 
     return (
-        <figure className="mt-4">
+        <figure className="mt-auto">
             <figcaption className="text-sm font-medium">Trend, last {trend.length} {trend.length === 1 ? 'day' : 'days'}</figcaption>
             {scored.length > 0 && (
                 <svg viewBox={`-4 -4 ${WIDTH + 8} ${HEIGHT + 8}`} className="mt-1 h-28 w-full" role="img" aria-label={`${title} trend. ${summary}`}>
                     {[0, 50, 100].map((score) => (
-                        <line key={score} x1={0} x2={WIDTH} y1={y(score)} y2={y(score)} stroke="#dbe5e3" strokeWidth={1} />
+                        <line key={score} x1={0} x2={WIDTH} y1={y(score)} y2={y(score)} stroke="#dde5ec" strokeWidth={1} />
                     ))}
                     {segments.map((segment) => (
                         segment.includes(' ')

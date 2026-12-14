@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { UserPlus } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { SubmitButton } from '../../components/SubmitButton';
 import { inputClassName, TextField } from '../../components/TextField';
+import { Pager, PageHeader, Person, Tabs, button } from '../../components/ui';
 import {
     api, availabilityLabel, ensureCsrfCookie, technicianTypeLabel, toApiError,
     type ApiError, type Availability, type Paginated, type Technician, type TechnicianFormOptions, type TechnicianType,
@@ -91,17 +93,26 @@ export function TechniciansPage() {
         </div>
     );
 
+    const availability = (params.get('availability') ?? '') as Availability | '';
+
+    function chooseAvailability(next: Availability | '') {
+        const updated = new URLSearchParams(params);
+        updated.delete('page');
+        if (next) updated.set('availability', next); else updated.delete('availability');
+        setParams(updated);
+    }
+
     return (
-        <section className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-2xl font-semibold md:text-3xl">Technicians</h1>
-                <button
-                    type="button" onClick={() => choose('new')}
-                    className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
-                >
-                    New profile
+        <section className="space-y-5">
+            <PageHeader title="Technicians" subtitle={result ? `${result.meta.total} ${result.meta.total === 1 ? 'technician' : 'technicians'}${availability ? ` · ${availabilityLabel[availability].toLowerCase()}` : ''}` : 'Loading…'}>
+                <Tabs<Availability | ''>
+                    label="Availability" value={availability} onChange={chooseAvailability}
+                    options={[{ value: '', label: 'All' }, ...availabilities.map((a) => ({ value: a, label: availabilityLabel[a] }))]}
+                />
+                <button type="button" onClick={() => choose('new')} className={button.primary}>
+                    <UserPlus aria-hidden="true" className="size-[18px]" /> New profile
                 </button>
-            </div>
+            </PageHeader>
 
             {optionsStatus === 'failed' && (
                 <Alert kind="error">The Skills, Blocks and Technician accounts could not be loaded, so filters and the profile form are incomplete. Reload the page to try again.</Alert>
@@ -110,73 +121,71 @@ export function TechniciansPage() {
             {/* Uncontrolled selects: re-mount when the URL or the option lists change, so they always show the filters applied. */}
             <form
                 key={`${params.toString()}|${optionsStatus}`}
-                onSubmit={onFilter} role="search" aria-label="Filter Technicians" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+                onSubmit={onFilter} role="search" aria-label="Filter Technicians" className="grid items-end gap-3 rounded-xl bg-ink-50 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
                 {select('skill', 'Skill', options.skills.map((s) => [String(s.id), s.name]))}
-                {select('availability', 'Availability', availabilities.map((a) => [a, availabilityLabel[a]]))}
                 {select('type', 'Type', types.map((t) => [t, technicianTypeLabel[t]]))}
                 {select('block', 'Home Block', options.blocks.map((b) => [String(b.id), `${b.code} · ${b.name}`]))}
-                <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-                    <button type="submit" className="min-h-11 rounded-md bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600">Filter</button>
-                    <button type="button" onClick={() => setParams(new URLSearchParams())} className="min-h-11 rounded-md border border-ink-300 px-5 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Clear</button>
+                {availability && <input type="hidden" name="availability" value={availability} />}
+                <div className="flex gap-2">
+                    <button type="submit" className={`${button.primary} min-h-12`}>Filter</button>
+                    <button type="button" onClick={() => setParams(new URLSearchParams())} className={`${button.secondary} min-h-12`}>Clear</button>
                 </div>
             </form>
 
             {error && <Alert kind="error">{error.message}</Alert>}
 
-            <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+            <div className={`grid items-start gap-4 ${selected ? 'xl:grid-cols-[minmax(0,1fr)_420px]' : ''}`}>
                 <div className="space-y-3">
                     {loading && <p role="status" className="text-ink-600">Loading Technicians…</p>}
                     {!loading && result && result.data.length === 0 && (
-                        <p className="rounded-lg border border-dashed border-ink-300 p-8 text-center text-ink-600">No Technicians match these filters.</p>
+                        <p className="rounded-xl border border-dashed border-ink-300 p-8 text-center text-ink-600">No Technicians match these filters.</p>
                     )}
                     {!loading && result && result.data.length > 0 && (
                         <>
-                            <ul aria-label="Technicians" className="divide-y divide-ink-200 rounded-lg border border-ink-200 bg-white">
+                            <ul aria-label="Technicians" className={`grid gap-4 md:grid-cols-2 ${selected ? '' : 'xl:grid-cols-3'}`}>
                                 {result.data.map((technician) => {
                                     const isSelected = selected !== 'new' && selected?.id === technician.id;
                                     return (
                                         <li key={technician.id}>
                                             <button
                                                 type="button" onClick={() => choose(technician)} aria-current={isSelected ? 'true' : undefined}
-                                                className={`flex min-h-11 w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 ${isSelected ? 'bg-brand-50' : ''}`}
+                                                className={`flex h-full w-full flex-col gap-4 rounded-xl p-5 text-left focus:outline-2 focus:outline-offset-2 focus:outline-brand-600 ${isSelected ? 'bg-brand-200' : 'bg-ink-50 hover:bg-white'}`}
                                             >
-                                                <span className="flex flex-wrap items-center gap-2">
-                                                    <span className={`font-medium ${technician.user.active ? '' : 'text-ink-500'}`}>{technician.user.name}</span>
+                                                <span className="flex w-full items-start justify-between gap-3">
+                                                    <Person
+                                                        name={technician.user.name}
+                                                        detail={`${technicianTypeLabel[technician.type]}${technician.company_name ? ` · ${technician.company_name}` : ''}`}
+                                                    />
                                                     <AvailabilityBadge availability={technician.availability} />
-                                                    {technician.type === 'contractor' && <Badge className="bg-brand-50 text-brand-900">Contractor</Badge>}
+                                                </span>
+                                                <span className="flex flex-wrap gap-1.5">
+                                                    {technician.skills.map((s) => (
+                                                        <span key={s.id} className="rounded-lg bg-white px-2.5 py-1 text-[13px] ring-1 ring-ink-200">{s.name}</span>
+                                                    ))}
                                                     {!technician.user.active && <Badge className="bg-ink-300 text-ink-900">Account inactive</Badge>}
                                                 </span>
-                                                <span className="text-sm text-ink-600">
-                                                    {technician.skills.map((s) => s.name).join(', ')} · Block {technician.home_block.code} · up to {technician.max_tasks} tasks
-                                                    {technician.company_name && ` · ${technician.company_name}`}
+                                                <span className="mt-auto flex w-full items-center justify-between border-t border-ink-200 pt-3 text-sm text-ink-600">
+                                                    <span>Block {technician.home_block.code} · up to {technician.max_tasks} tasks</span>
+                                                    <span className="font-medium text-ink-900">Edit →</span>
                                                 </span>
                                             </button>
                                         </li>
                                     );
                                 })}
                             </ul>
-                            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-                                <p className="text-ink-600">Page {result.meta.current_page} of {result.meta.last_page} · {result.meta.total} Technicians</p>
-                                <div className="flex gap-2">
-                                    <button type="button" disabled={result.meta.current_page <= 1} onClick={() => goToPage(result.meta.current_page - 1)} className="min-h-11 rounded-md border border-ink-300 px-4 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-50">Previous</button>
-                                    <button type="button" disabled={result.meta.current_page >= result.meta.last_page} onClick={() => goToPage(result.meta.current_page + 1)} className="min-h-11 rounded-md border border-ink-300 px-4 font-medium hover:bg-ink-100 focus:outline-2 focus:outline-brand-600 disabled:opacity-50">Next</button>
-                                </div>
-                            </nav>
+                            <Pager page={result.meta.current_page} lastPage={result.meta.last_page} onPage={goToPage} />
                         </>
                     )}
                 </div>
 
-                <aside>
-                    {selected === 'new' && <ProfileForm key="new" options={options} optionsStatus={optionsStatus} onSaved={onSaved} onClose={() => choose(null)} />}
-                    {selected && selected !== 'new' && (
-                        <ProfileForm key={selected.id} technician={selected} options={options} optionsStatus={optionsStatus} initialNotice={flash} onSaved={onSaved} onClose={() => choose(null)} />
-                    )}
-                    {!selected && (
-                        <p className="rounded-lg border border-dashed border-ink-300 p-4 text-sm text-ink-600">
-                            Select a Technician to edit their profile, or choose “New profile”.
-                        </p>
-                    )}
-                </aside>
+                {selected && (
+                    <aside className="xl:sticky xl:top-6">
+                        {selected === 'new' && <ProfileForm key="new" options={options} optionsStatus={optionsStatus} onSaved={onSaved} onClose={() => choose(null)} />}
+                        {selected !== 'new' && (
+                            <ProfileForm key={selected.id} technician={selected} options={options} optionsStatus={optionsStatus} initialNotice={flash} onSaved={onSaved} onClose={() => choose(null)} />
+                        )}
+                    </aside>
+                )}
             </div>
         </section>
     );
@@ -286,13 +295,13 @@ function ProfileForm({ technician, options, optionsStatus, initialNotice = null,
     );
 
     return (
-        <form onSubmit={onSubmit} aria-labelledby="profile-form-heading" className="space-y-4 rounded-lg border border-ink-200 bg-white p-4">
+        <form onSubmit={onSubmit} aria-labelledby="profile-form-heading" className="space-y-4 rounded-xl bg-ink-50 p-5">
             <div className="flex items-start justify-between gap-2">
                 <div>
-                    <h2 id="profile-form-heading" className="text-lg font-semibold">{technician ? technician.user.name : 'New Technician profile'}</h2>
+                    <h2 id="profile-form-heading" className="text-[22px] font-light text-ink-900">{technician ? technician.user.name : 'New Technician profile'}</h2>
                     {technician && <p className="text-sm text-ink-600">{technician.user.email}</p>}
                 </div>
-                <button type="button" onClick={onClose} className="min-h-11 rounded-md px-3 text-sm text-ink-600 hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Close</button>
+                <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-3 text-sm text-ink-600 hover:bg-ink-100 focus:outline-2 focus:outline-brand-600">Close</button>
             </div>
             {notice && <Alert kind="success">{notice}</Alert>}
             {error && Object.keys(error.errors).length === 0 && <Alert kind="error">{error.message}</Alert>}
@@ -317,7 +326,7 @@ function ProfileForm({ technician, options, optionsStatus, initialNotice = null,
                 <legend className="text-sm font-medium">Skills</legend>
                 <div className="grid gap-1 sm:grid-cols-2">
                     {skillChoices.map((skill) => (
-                        <label key={skill.id} className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-ink-50">
+                        <label key={skill.id} className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-ink-50">
                             <input
                                 type="checkbox" checked={skillIds.includes(skill.id)} onChange={(e) => toggleSkill(skill.id, e.target.checked)}
                                 className="size-5 focus:outline-2 focus:outline-brand-600"

@@ -19,8 +19,9 @@ use RuntimeException;
  * Local demonstration data only: the sample Location tree, one active account
  * per role plus a second Resident (resident2@demo.test), all with the password
  * "demo-password", a Technician profile, three sample Complaints still Reported and
- * one at each later Phase 3 stage (DemoWorkflowSeeder), and a Recurring Problem with today's
- * Health Scores (DemoMonitoringSeeder).
+ * one at each later Phase 3 stage (DemoWorkflowSeeder), a Recurring Problem with today's
+ * Health Scores (DemoMonitoringSeeder), last month's history for the reports (DemoHistorySeeder),
+ * and AI suggestions and a summary from the FakeProvider (DemoAiSeeder).
  * Run with `php artisan db:seed --class=DemoSeeder`.
  */
 class DemoSeeder extends Seeder
@@ -55,9 +56,20 @@ class DemoSeeder extends Seeder
         ]);
         $profile->skills()->sync(Skill::whereHas('category', fn ($category) => $category->whereIn('key', ['plumbing', 'electrical']))->pluck('id'));
 
-        $this->call(DemoComplaintSeeder::class);
-        $this->call(DemoWorkflowSeeder::class);
-        $this->call(DemoMonitoringSeeder::class);
+        // Demo AI data comes only from the FakeProvider: AI is off while Complaints are submitted, so
+        // no job is queued for a real provider, and DemoAiSeeder fills the suggestions in afterwards.
+        $provider = config('ai.provider');
+        config(['ai.provider' => 'none']);
+        try {
+            $this->call(DemoComplaintSeeder::class);
+            $this->call(DemoWorkflowSeeder::class);
+            $this->call(DemoMonitoringSeeder::class);
+            // Last, so today's Recurring Problem and Health Scores are worked out from today's samples only.
+            $this->call(DemoHistorySeeder::class);
+        } finally {
+            config(['ai.provider' => $provider]);
+        }
+        $this->call(DemoAiSeeder::class);
     }
 
     private function account(Role $role, string $name, array $attributes = [], ?string $email = null): User

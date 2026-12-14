@@ -16,13 +16,21 @@ function demoAccount(string $email): User
     return User::where('email', $email)->firstOrFail();
 }
 
-/** Every Complaint the office can see, keyed by Location code. */
+/** Today's sample Complaints the office can see, keyed by Location code; last month's history (DemoHistorySeeder) is left out. */
 function demoComplaintsByLocation(): array
 {
     test()->actingAs(demoAccount('manager@demo.test'));
 
+    return collect(todaysDemoComplaints())->keyBy('location.code')->all();
+}
+
+/** The Complaints reported today, as the office lists them. */
+function todaysDemoComplaints(): array
+{
+    $today = now()->startOfDay()->utc()->format('Y-m-d\TH:i:s\Z');
+
     return collect(test()->getJson('/api/v1/complaints?per_page=100')->assertOk()->json('data'))
-        ->keyBy('location.code')->all();
+        ->filter(fn (array $complaint) => $complaint['created_at'] >= $today)->values()->all();
 }
 
 it('creates no Complaints from the reference seed', function () {
@@ -86,8 +94,9 @@ it('can be re-run without duplicating the sample Complaints, photos or followers
     $this->seed(DemoSeeder::class);
 
     expect(demoComplaintsByLocation())->toBe($first)
-        // 11 report photos, and a Before and an After photo for each of the 3 completed repairs.
-        ->and(Storage::disk('evidence')->allFiles())->toHaveCount(17);
+        // Today: 11 report photos and a Before and an After for each of 3 completed repairs (17);
+        // last month: 13 report photos and a Before and an After for each of 10 completed repairs (33).
+        ->and(Storage::disk('evidence')->allFiles())->toHaveCount(50);
     $this->actingAs(demoAccount('resident2@demo.test'));
     $this->getJson('/api/v1/complaints?scope=following')->assertJsonPath('meta.total', 1);
 });
@@ -123,7 +132,9 @@ it('shows the demo Technician their tasks and the demo Resident a repair to conf
     $byLocation = demoComplaintsByLocation();
 
     $this->actingAs(demoAccount('technician@demo.test'));
-    $tasks = $this->getJson('/api/v1/technician/tasks')->assertOk()->json('data');
+    $today = array_column($byLocation, 'id');
+    $tasks = array_map(fn (array $list) => array_values(array_filter($list, fn (array $task) => in_array($task['id'], $today, true))),
+        $this->getJson('/api/v1/technician/tasks')->assertOk()->json('data'));
     expect(array_column($tasks['in_progress'], 'id'))->toBe([$byLocation['A-TANK']['id']])
         ->and(array_column($tasks['completed'], 'id'))->toEqualCanonicalizing([$byLocation['A-LOBBY']['id'], $byLocation['A-STAIR']['id'], $byLocation['CARPARK']['id']]);
 
@@ -151,7 +162,7 @@ it('gives every demo Complaint its SLA deadlines from the real submission, not b
     $this->seed(DemoSeeder::class);
     $this->actingAs(demoAccount('manager@demo.test'));
 
-    foreach ($this->getJson('/api/v1/complaints?per_page=100')->json('data') as $complaint) {
+    foreach (todaysDemoComplaints() as $complaint) {
         $cycle = $this->getJson("/api/v1/complaints/{$complaint['id']}")->assertOk()->json('data.repair_cycles.0');
 
         expect($cycle['started_at'])->toBe(now()->utc()->format('Y-m-d\TH:i:s\Z'))
@@ -202,7 +213,8 @@ it('leaves the demo accounts notifications to read and fills the Manager dashboa
 
     $this->actingAs(demoAccount('manager@demo.test'));
     $dashboard = $this->getJson('/api/v1/dashboard')->assertOk()->json('data');
-    expect($dashboard['kpis'])->toMatchArray(['awaiting_review' => 6, 'pending_verification' => 1, 'resolved_awaiting_resident' => 1])
+    // Last month's history (DemoHistorySeeder) adds one Pending Verification and one Resolved Complaint.
+    expect($dashboard['kpis'])->toMatchArray(['awaiting_review' => 6, 'pending_verification' => 2, 'resolved_awaiting_resident' => 2])
         ->and($dashboard['actions']['open_recurring_flags']['total'])->toBe(1)
         ->and($dashboard['cost_by_category'])->not->toBeEmpty();
 });

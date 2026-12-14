@@ -29,9 +29,38 @@ Or run it all in Docker: `docker compose up -d --build` (see Part 1b of `docs/ru
 
 Run `mailpit` in another terminal to catch outgoing email; its inbox is at <http://127.0.0.1:8025>. Password links are sent through the queue, so `composer dev` (which runs the queue worker) must be running too. Don't switch `MAIL_MAILER` to `log`: it would write password links into `storage/logs` in plain text.
 
-Open <http://127.0.0.1:8000>. Demo accounts (password `demo-password`): `resident@demo.test`, `manager@demo.test`, `technician@demo.test`, `administrator@demo.test`, and a second Resident in Block A, `resident2@demo.test`. The demo seed also adds three sample Complaints with photos (on a Unit, on Block A lift 1 followed by the second Resident, and at the swimming pool); re-running it adds nothing new.
+Open <http://127.0.0.1:8000>. Demo accounts (password `demo-password`): `resident@demo.test`, `manager@demo.test`, `technician@demo.test`, `administrator@demo.test`, and a second Resident in Block A, `resident2@demo.test`. The demo seed also adds three sample Complaints with photos (on a Unit, on Block A lift 1 followed by the second Resident, and at the swimming pool), one at each later workflow stage, and last month's history for the Reports page, with AI suggestions and a summary from the fake provider; re-running it adds nothing new.
 
 `php artisan migrate:fresh --seed` rebuilds the database with reference data only (the Property and the four roles). It creates no accounts and no passwords.
+
+## Reports and AI (Phase 5)
+
+As the Manager, open **Reports**. It shows last month by default. PDF and Excel exports are made by the queue worker, so `composer dev` (or `php artisan queue:work`) must be running.
+
+AI is advisory only and off by default. `AI_PROVIDER` in `.env` picks it (ADR 0007):
+
+| `AI_PROVIDER` | What happens |
+|---|---|
+| `none` (default) | Suggestions and summaries show as unavailable. |
+| `fake` | Keyword rules, no API key needed: good for a demo offline. |
+| `gemini` | Google Gemini. Create a key in [Google AI Studio](https://aistudio.google.com) and set `GEMINI_API_KEY`. |
+| `claude` | Anthropic Claude. Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. |
+
+To use Gemini:
+
+```bash
+# in .env (never commit a real key)
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your-key
+
+php artisan config:clear
+php artisan ai:check     # one suggestion and one summary, printed and not saved
+php artisan queue:work   # AI suggestions and summaries are made in the background
+```
+
+Gemini's free tier may use what is sent to improve Google's products, and people may read it. The app sends no names, emails, Unit numbers or photos, but a resident could type a name into a description, so use the free tier with demo data only.
+
+The demo seed never calls a real AI service, whatever `AI_PROVIDER` says.
 
 ## Tests
 

@@ -14,6 +14,7 @@ import { OfficeComplaintsPage } from '../features/complaints/OfficeComplaintsPag
 import { ReportComplaintPage } from '../features/complaints/ReportComplaintPage';
 import { DashboardPage } from '../features/manager/DashboardPage';
 import { HealthScoresPage } from '../features/manager/HealthScoresPage';
+import { ReportsPage } from '../features/manager/ReportsPage';
 import { RecurringProblemsPage } from '../features/manager/RecurringProblemsPage';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
 import { ResidentLandingPage } from '../features/resident/ResidentLandingPage';
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
         { path: 'technicians', element: <TechniciansPage /> },
         { path: 'recurring', element: <RecurringProblemsPage /> },
         { path: 'health', element: <HealthScoresPage /> },
+        { path: 'reports', element: <ReportsPage /> },
     ] },
     { path: '/technician', element: <RoleShell role="technician" />, children: [
         { path: 'notifications', element: <NotificationsPage /> },

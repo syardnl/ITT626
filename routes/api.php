@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OpenComplaintsController;
 use App\Http\Controllers\Api\RecurringFlagController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\TechnicianController;
 use App\Http\Controllers\Api\TechnicianTaskController;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/recurring-flags', [RecurringFlagController::class, 'index']);
         Route::post('/recurring-flags/{flag}/acknowledge', [RecurringFlagController::class, 'acknowledge'])->whereNumber('flag');
         Route::post('/recurring-flags/{flag}/dismiss', [RecurringFlagController::class, 'dismiss'])->whereNumber('flag');
+        Route::get('/reports', ReportController::class);
     });
 
     Route::middleware('role:technician')->group(function () {

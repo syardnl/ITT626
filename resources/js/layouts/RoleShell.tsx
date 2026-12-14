@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-    Bell, Building2, CirclePlus, ClipboardList, HardHat, HeartPulse, House, LayoutDashboard, LogOut,
+    Bell, Building2, CirclePlus, FileBarChart, ClipboardList, HardHat, HeartPulse, House, LayoutDashboard, LogOut,
     Repeat2, ScrollText, Tag, Timer, User, Users, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { Navigate, NavLink, Outlet } from 'react-router';
@@ -25,6 +25,7 @@ const navigation: Record<Role, NavItem[]> = {
         { to: '/manager/technicians', label: 'Technicians', icon: HardHat },
         { to: '/manager/recurring', label: 'Recurring problems', icon: Repeat2 },
         { to: '/manager/health', label: 'Health scores', icon: HeartPulse },
+        { to: '/manager/reports', label: 'Reports', icon: FileBarChart },
         { to: '/manager/notifications', label: 'Notifications', icon: Bell },
     ],
     technician: [

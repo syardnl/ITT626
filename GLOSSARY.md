@@ -85,6 +85,10 @@ A 0–100 rule-based score computed from Urgency, safety risk, Affected Units, L
 The level (Low, Medium, High, Critical) that drives a Complaint's SLA targets; the Manager confirms or overrides it.
 _Avoid_: Severity, urgency
 
+**AI Suggestion**:
+An advisory Category and Priority for a new Complaint, made in the background by the AI provider and shown only to Managers. Pending, succeeded, failed or unavailable; it never changes the Complaint.
+_Avoid_: AI classification, AI priority (the Manager classifies)
+
 **Affected Units**:
 How many Units a problem affects: one, several (2–10) or many (more than 10, or a whole Block).
 

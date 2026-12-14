@@ -132,6 +132,17 @@ class Complaint extends Model
         return $this->hasMany(MaintenanceRecord::class)->orderBy('attempt');
     }
 
+    /** @return HasMany<AiSuggestion, $this> advisory AI answers, oldest first */
+    public function aiSuggestions(): HasMany
+    {
+        return $this->hasMany(AiSuggestion::class)->orderBy('id');
+    }
+
+    public function latestAiSuggestion(): HasOne
+    {
+        return $this->hasOne(AiSuggestion::class)->latestOfMany();
+    }
+
     /** The reporter's Rating, given when they confirmed the repair. */
     public function rating(): HasOne
     {

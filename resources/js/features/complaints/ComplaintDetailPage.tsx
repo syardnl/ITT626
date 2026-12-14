@@ -9,6 +9,7 @@ import {
     type ComplaintDetail, type ComplaintStatus, type ComplaintSummary,
 } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { AiSuggestionCard } from './AiSuggestionCard';
 import { ComplaintTimeline } from './ComplaintTimeline';
 import { ConfirmResolutionPanel, RatingGiven } from './ConfirmResolutionPanel';
 import { AssignmentPanel } from './AssignmentPanel';
@@ -146,6 +147,7 @@ export function ComplaintDetailPage() {
                             </p>
                         </Card>
                     )}
+                    {account?.role === 'manager' && <AiSuggestionCard complaint={complaint} onChanged={setComplaint} />}
                 </aside>
             </div>
         </article>

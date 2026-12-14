@@ -6,6 +6,8 @@ use App\Enums\AffectedUnits;
 use App\Enums\AuditAction;
 use App\Enums\ComplaintStatus;
 use App\Enums\Urgency;
+use App\Jobs\SuggestComplaintClassification;
+use App\Models\AiSuggestion;
 use App\Models\Complaint;
 use App\Models\ComplaintSubmissionKey;
 use App\Models\Location;
@@ -61,6 +63,21 @@ class ComplaintIntake
         }
     }
 
+    /**
+     * An advisory AI suggestion (design §10): recorded as pending and asked for after the commit,
+     * or marked unavailable at once when AI is off. It never holds up or fails the submission.
+     */
+    private function requestAiSuggestion(Complaint $complaint): void
+    {
+        if (config('ai.provider') === 'none') {
+            AiSuggestion::create(['complaint_id' => $complaint->id, 'status' => AiSuggestion::UNAVAILABLE]);
+
+            return;
+        }
+        $suggestion = AiSuggestion::create(['complaint_id' => $complaint->id, 'status' => AiSuggestion::PENDING]);
+        SuggestComplaintClassification::dispatch($suggestion)->afterCommit();
+    }
+
     private function submittedWith(User $reporter, ?string $key): ?Complaint
     {
         if ($key === null) {
@@ -110,6 +127,7 @@ class ComplaintIntake
             }
             $this->audit->recordChange(AuditAction::Created, $complaint);
             $this->notifier->submitted($complaint, $reporter);
+            $this->requestAiSuggestion($complaint);
 
             return $complaint;
         }, attempts: 3);   // retried if the database reports a deadlock

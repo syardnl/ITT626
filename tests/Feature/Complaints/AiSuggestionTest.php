@@ -9,6 +9,8 @@ use App\Services\Ai\ClassificationInput;
 use App\Services\Ai\ClaudeProvider;
 use App\Services\Ai\FakeProvider;
 use App\Services\Ai\GeminiProvider;
+use App\Services\Ai\SummaryAnswer;
+use App\Services\Ai\SummaryInput;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -57,6 +59,11 @@ function scriptedProvider(ClassificationAnswer|Throwable $answer): object
             }
 
             return $this->answer;
+        }
+
+        public function summarizeReport(SummaryInput $input): SummaryAnswer
+        {
+            throw new LogicException('Not used here.');
         }
     };
     app()->instance(AiProvider::class, $provider);

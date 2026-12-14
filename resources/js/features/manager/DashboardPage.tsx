@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { Alert } from '../../components/Alert';
+import { LastMonthSummary } from './AiSummaryCard';
 import { ComplaintCard, shortDate } from '../../components/ComplaintCard';
 import { CHART_BLUE, CHART_LINE, Chart, ComplianceFigure, Panel, money, plural, type Compliance } from '../../components/Panels';
 import { CountHeading, PageHeader, PriorityTag, StatCard, Tag } from '../../components/ui';
@@ -109,6 +110,7 @@ export function DashboardPage({ readOnly = false }: { readOnly?: boolean }) {
                         <Cost rows={data.cost_by_category} />
                         <FlagList list={data.actions.open_recurring_flags} linked={!readOnly} />
                     </div>
+                    {!readOnly && <LastMonthSummary />}
                     <p className="text-sm text-ink-600">
                         Charts cover the last {data.period.days} days, {shortDay(data.period.from)} to {shortDay(data.period.to)}.
                     </p>

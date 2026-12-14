@@ -25,4 +25,5 @@ enum AuditAction: string
     case RecurringAcknowledged = 'recurring.acknowledged';
     case RecurringDismissed = 'recurring.dismissed';
     case ReportExportRequested = 'report.export_requested';
+    case AiSummaryRequested = 'report.ai_summary_requested';
 }

@@ -93,6 +93,10 @@ _Avoid_: AI classification, AI priority (the Manager classifies)
 How often the latest AI Suggestion made before a Complaint's first classification matched the Manager's Category and Priority, over the Complaints first classified in a date range. Shown with the sample size, exclusions and coverage.
 _Avoid_: AI accuracy (the Manager's decision is not verified ground truth)
 
+**AI Summary**:
+A short AI-written management summary of the operations report for one set of filters, built only from the report's aggregated numbers and labelled AI-generated for a Manager to review before sharing. The latest for the same filters is shown again.
+_Avoid_: Official report, AI report
+
 **Affected Units**:
 How many Units a problem affects: one, several (2–10) or many (more than 10, or a whole Block).
 

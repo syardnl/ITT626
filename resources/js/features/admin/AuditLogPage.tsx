@@ -39,6 +39,7 @@ const actions: Record<string, string> = {
     'recurring.acknowledged': 'Recurring Problem acknowledged',
     'recurring.dismissed': 'Recurring Problem dismissed',
     'report.export_requested': 'Report export requested',
+    'report.ai_summary_requested': 'AI summary requested',
 };
 
 /** Tag colour by what happened: green for new things, blue for changes, grey for switching off, red for failures. */

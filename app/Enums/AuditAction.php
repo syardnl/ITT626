@@ -24,4 +24,5 @@ enum AuditAction: string
     case ResidentReturned = 'complaint.resident_returned';
     case RecurringAcknowledged = 'recurring.acknowledged';
     case RecurringDismissed = 'recurring.dismissed';
+    case ReportExportRequested = 'report.export_requested';
 }

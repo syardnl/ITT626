@@ -98,7 +98,7 @@ The case study does not prescribe the stack. The system is a modular monolith si
 | Jobs/cache | Laravel database queue and cache driver, Laravel scheduler |
 | Evidence | Private local filesystem disk |
 | Email | Log driver or Mailpit in development; SMTP if deployed |
-| AI (Phase 5) | `AiProvider` adapter returning validated structured output: Claude via the official PHP SDK, plus a fake provider for tests (ADR 0007) |
+| AI (Phase 5) | `AiProvider` adapter returning validated structured output: Gemini (default) or Claude, plus a fake provider for tests (ADR 0007) |
 | Reporting | Server-side PDF renderer and XLSX export library |
 | Runtime | Local demonstration: `php artisan serve`, `queue:work` and `schedule:work`. Nginx, PHP-FPM and HTTPS apply only if later deployed |
 | Testing | Pest feature tests at the HTTP API boundary (primary); unit tests for priority scoring, SLA and health-score logic; Playwright end-to-end tests as a stretch goal |
@@ -508,7 +508,7 @@ The twelve screen groups below follow the source wireframes (pp. 18–29). Visua
 
 ## 10. AI integration
 
-AI features belong to Phase 5. The provider is Claude through Anthropic's official PHP SDK, behind an adapter with a fake provider for tests and offline demos; `AI_PROVIDER=none` switches AI off (ADR 0007). Nothing in Phases 1–4 depends on AI. The case study requires a background AI category/priority suggestion, management summary and accuracy report. AI never assigns a technician, changes status, overrides the manager or determines SLA alone.
+AI features belong to Phase 5. The provider is Gemini through Google's REST API, with Claude as an alternative, behind an adapter with a fake provider for tests and offline demos; `AI_PROVIDER=none` switches AI off (ADR 0007). Nothing in Phases 1–4 depends on AI. The case study requires a background AI category/priority suggestion, management summary and accuracy report. AI never assigns a technician, changes status, overrides the manager or determines SLA alone.
 
 The adapter returns validated JSON: `suggested_category_id`, `suggested_priority`, `explanation`; optional model metadata and confidence if meaningful. Pass only necessary complaint text and structured impact fields with personal identifiers removed where feasible. Treat complaint text as untrusted data, not model instructions. Validate category against active IDs and priority against the four allowed values. Limit output length, apply timeout/retry and store failures. If unavailable, show suggestion unavailable and continue deterministic processing. Do not send photos or personal contact details to external AI by default.
 

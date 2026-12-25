@@ -1,0 +1,90 @@
+# Online (production) stack for one Linux server with a domain name.
+#   1. Fill in .env (start from .env.production.example).
+#   2. ./deploy/deploy.sh   (or: docker compose -f compose.prod.yaml up -d --build)
+# Caddy answers on ports 80/443, gets a free HTTPS certificate for APP_DOMAIN and
+# forwards to Laravel. The app, MariaDB and the queue are not reachable from outside.
+# Guide: docs/running-and-deploying.md, Part 3.
+
+name: itt626
+
+x-laravel: &laravel
+  image: itt626-app
+  restart: unless-stopped
+  volumes:
+    - ./.env:/var/www/html/.env:ro      # APP_KEY, Gmail, AI keys...; the values below override it
+    - storage:/var/www/html/storage     # uploaded photos, exports and logs survive restarts
+  environment:
+    DB_CONNECTION: mariadb
+    DB_HOST: mariadb                    # the service name below
+    DB_PORT: 3306
+    TRUSTED_PROXIES: "*"                # only Caddy can reach the app (bootstrap/app.php)
+  depends_on:
+    mariadb:
+      condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env, e.g. ikediaman.tech}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data                # the HTTPS certificate; keep it, or Let's Encrypt limits apply
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+  app:
+    <<: *laravel
+    build: .
+    expose:
+      - "8000"                          # inside Docker only; the public goes through Caddy
+    # Create/update tables and reference data, cache config, then start the web server.
+    command: sh -c "php artisan migrate --force --seed && php artisan optimize && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      retries: 60
+
+  queue:
+    <<: *laravel
+    pull_policy: never
+    command: php artisan queue:work --tries=3 --max-time=3600
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *laravel
+    pull_policy: never
+    command: php artisan schedule:work
+    depends_on:
+      app:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_DATABASE:-itt626}
+      MARIADB_USER: ${DB_USERNAME:-itt626}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  db-data:
+  storage:
+  caddy-data:
+  caddy-config:

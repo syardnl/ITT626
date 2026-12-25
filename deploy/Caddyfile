@@ -1,0 +1,12 @@
+# Caddy gets and renews a free Let's Encrypt certificate for APP_DOMAIN by itself,
+# and redirects http:// to https://. The domain's DNS must point at this server first.
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	# Five Complaint photos of up to 10 MB each in one request.
+	request_body {
+		max_size 60MB
+	}
+
+	reverse_proxy app:8000
+}

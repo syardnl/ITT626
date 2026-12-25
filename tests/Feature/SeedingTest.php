@@ -132,6 +132,15 @@ it('refuses to create demo accounts in production', function () {
     expect(User::count())->toBe(0);
 });
 
+it('creates demo accounts in production only when ALLOW_DEMO_DATA is switched on', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['app.allow_demo_data' => true]);
+
+    $this->artisan('db:seed', ['--class' => DemoSeeder::class, '--force' => true])->assertSuccessful();
+
+    expect(User::where('email', 'administrator@demo.test')->exists())->toBeTrue();
+});
+
 /** Flatten the /locations tree into code => node. */
 function treeByCode(array $nodes, array $into = []): array
 {

@@ -77,7 +77,7 @@
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
         "demo": [
-            "@php artisan db:seed --class=DemoSeeder"
+            "@php artisan db:seed --class=DemoSeeder --force"
         ]
     },
     "extra": {

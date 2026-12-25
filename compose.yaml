@@ -1,6 +1,6 @@
 # Run everything with:  docker compose up --build
 # App:   http://127.0.0.1:8000
-# Email: http://127.0.0.1:8025 (Mailpit)
+# Email: sent through Gmail (see MAIL_* in .env); Mailpit at http://127.0.0.1:8025 is optional
 
 # Settings shared by the three Laravel containers (app, queue, scheduler).
 x-laravel: &laravel
@@ -16,9 +16,8 @@ x-laravel: &laravel
     DB_DATABASE: itt626
     DB_USERNAME: itt626
     DB_PASSWORD: itt626
-    MAIL_MAILER: smtp
-    MAIL_HOST: mailpit
-    MAIL_PORT: 1025
+    # MAIL_* come from .env (Gmail SMTP). To catch email in Mailpit instead,
+    # add MAIL_HOST: mailpit and MAIL_PORT: 1025 here.
     QUEUE_CONNECTION: database
   depends_on:
     mariadb:

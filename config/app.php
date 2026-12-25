@@ -123,4 +123,12 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Demo data in production: DemoSeeder creates accounts with a known password, so it
+    | refuses to run in production unless this is switched on on purpose (for example a
+    | hosted copy shown during an assessment). Switch it off again afterwards.
+    */
+
+    'allow_demo_data' => (bool) env('ALLOW_DEMO_DATA', false),
+
 ];

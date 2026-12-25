@@ -1,6 +1,6 @@
 # Running locally and deploying
 
-Part 1 shows how to start the app on your own computer. Part 1b does the same with Docker, in one command. Part 2 shows how it would run on a real web server. The ITT626 demo only needs Part 1. Part 2 is the plan in case the system is ever deployed (design document §13).
+Part 1 shows how to start the app on your own computer. Part 1b does the same with Docker, in one command. **Part 3 puts it online with Docker, HTTPS and your own domain: this is the way the hosted copy runs.** Part 2 shows the same without Docker (Nginx, Supervisor, cron), for reference.
 
 ## What has to run
 
@@ -402,3 +402,109 @@ Back up the database before running `migrate` (see below).
 - [ ] Real SMTP settings; a test password email arrives
 - [ ] Photo uploads work (Nginx and PHP-FPM limits raised)
 - [ ] Nightly backups set up and a restore tested
+
+---
+
+## Part 3: Online with Docker (Azure and your own domain)
+
+One Ubuntu server runs everything in Docker (`compose.prod.yaml`). Caddy answers on the internet, gets a free HTTPS certificate for your domain by itself and forwards to Laravel. Nothing else is reachable from outside.
+
+```
+Browser ──HTTPS──▶ Caddy ──▶ app (Laravel + React) ──▶ MariaDB
+                              queue worker ───────────┤
+                              scheduler ──────────────┘
+                              Gmail SMTP ◀── emails     Gemini API ◀── AI suggestions
+```
+
+### 1. Create the server (Azure for Students)
+
+1. Sign in at <https://portal.azure.com> with the Azure for Students offer.
+2. **Create a resource → Virtual machine**:
+   - Image: **Ubuntu Server 24.04 LTS**
+   - Size: **B1s** (1 vCPU, 1 GB) is enough; B2s is faster when building.
+   - Authentication: **SSH public key** (Azure creates one; download the `.pem` file and keep it).
+   - Inbound ports: allow **SSH (22), HTTP (80), HTTPS (443)**.
+3. After it is created, open the VM and note its **Public IP address**. In *Configuration*, set the IP to **Static** so it does not change.
+4. Set a budget alert (Cost Management → Budgets) so the credit is never overspent.
+
+### 2. Point your domain at the server
+
+At your domain provider (for example get.tech or Namecheap), open the DNS settings and add:
+
+| Type | Host | Value |
+|---|---|---|
+| A | `@` | the server's public IP |
+| A | `www` | the server's public IP (optional) |
+
+Wait until `ping your-domain.tech` shows the server's IP (minutes, sometimes an hour). Caddy can only get the HTTPS certificate after that.
+
+### 3. Install Docker on the server (once)
+
+From WSL, connect (replace the key file, user and IP):
+
+```bash
+chmod 600 ~/itt626-key.pem
+ssh -i ~/itt626-key.pem azureuser@SERVER_IP
+```
+
+On the server:
+
+```bash
+git clone https://github.com/syardnl/ITT626.git itt626   # a private repo asks for a GitHub token as the password
+cd itt626
+./deploy/server-setup.sh      # Docker + 2 GB swap
+exit                           # log out and in again, so Docker works without sudo
+```
+
+### 4. Fill in `.env` and start
+
+```bash
+ssh -i ~/itt626-key.pem azureuser@SERVER_IP
+cd itt626
+./deploy/deploy.sh            # first run: creates .env and stops
+nano .env                     # replace every CHANGE_ME
+./deploy/deploy.sh            # builds and starts everything (first time: 5–15 min)
+```
+
+In `.env` you set: `APP_DOMAIN` (just the domain, no `https://`), the Gmail address and app password, and the Gemini key. `deploy.sh` makes `APP_KEY` and the database passwords itself.
+
+Open `https://your-domain.tech`. The padlock shows the certificate works.
+
+### 5. First accounts
+
+**Your own Administrator** (the set-password link arrives by email):
+
+```bash
+docker compose -f compose.prod.yaml exec app php artisan app:create-admin you@gmail.com --name="Your Name"
+```
+
+Sign in, then create Locations, Managers, Technicians and Residents from the app.
+
+**Or, for a presentation, the demo data** (the same accounts and samples as locally, password `demo-password`):
+
+```bash
+nano .env                     # ALLOW_DEMO_DATA=true
+./deploy/deploy.sh
+docker compose -f compose.prod.yaml exec app composer demo
+```
+
+Anyone who knows `demo-password` can sign in, so after the assessment set `ALLOW_DEMO_DATA=false` and deactivate the demo accounts (Administrator → Users).
+
+### 6. Everyday commands (on the server, in `itt626/`)
+
+| Task | Command |
+|---|---|
+| Update to the latest code | `git pull && ./deploy/deploy.sh` |
+| Apply a change to `.env` | `./deploy/deploy.sh` |
+| See what is running | `docker compose -f compose.prod.yaml ps` |
+| Read the logs | `docker compose -f compose.prod.yaml logs -f app queue` |
+| Check the AI key works | `docker compose -f compose.prod.yaml exec app php artisan ai:check` |
+| Stop everything | `docker compose -f compose.prod.yaml down` (data is kept) |
+| Back up the database | `docker compose -f compose.prod.yaml exec mariadb sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" itt626' > backup.sql` |
+
+### When something goes wrong
+
+- **No padlock / certificate error:** the domain's A record does not point at the server yet, or port 80/443 is closed in Azure (VM → Networking). Fix it, then `docker compose -f compose.prod.yaml restart caddy`.
+- **Build stops with "killed":** the server ran out of memory. Check that `server-setup.sh` added swap (`swapon --show`).
+- **Signed in, but every page says "Unauthenticated":** `APP_DOMAIN` in `.env` does not match the address in the browser (with or without `www`).
+- **No emails:** check `MAIL_*` in `.env` and `docker compose -f compose.prod.yaml logs queue`.

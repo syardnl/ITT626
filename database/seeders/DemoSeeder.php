@@ -30,8 +30,8 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->isProduction()) {
-            throw new RuntimeException('DemoSeeder creates accounts with known passwords and must not run in production.');
+        if (app()->isProduction() && ! config('app.allow_demo_data')) {
+            throw new RuntimeException('DemoSeeder creates accounts with known passwords and must not run in production. Set ALLOW_DEMO_DATA=true only for a hosted demo.');
         }
 
         $this->call(ReferenceSeeder::class);

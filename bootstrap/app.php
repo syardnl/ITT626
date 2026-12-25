@@ -20,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // Same-origin SPA authenticates with Sanctum session cookies + CSRF (ADR 0001).
         $middleware->statefulApi();
 
+        // Online, Caddy terminates HTTPS and forwards to the app (compose.prod.yaml sets
+        // TRUSTED_PROXIES). Trusting it lets Laravel see https:// and the real client IP.
+        // Unset locally, so no proxy headers are trusted.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
+        }
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'active' => EnsureAccountIsActive::class,

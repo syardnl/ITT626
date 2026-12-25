@@ -14,12 +14,35 @@ if [ -z "$domain" ] || [[ "$domain" == CHANGE_ME* ]]; then
   exit 1
 fi
 
-cf=(docker run --rm -u "$(id -u):$(id -g)" -e HOME=/home/nonroot
-    -v "$PWD/$dir:/home/nonroot/.cloudflared" cloudflare/cloudflared:latest)
+# Run as you, so the files belong to you; HOME=/cf because the image's own home
+# folder is closed to other users. cloudflared keeps its files in $HOME/.cloudflared.
+cf=(docker run --rm -u "$(id -u):$(id -g)" -e HOME=/cf
+    -v "$PWD/$dir:/cf/.cloudflared" cloudflare/cloudflared:latest)
 
 if [ ! -f "$dir/cert.pem" ]; then
-  echo "Open the link below, sign in to Cloudflare and choose $domain."
-  "${cf[@]}" tunnel login
+  # The login waits in its own container, so it keeps waiting even if this terminal closes;
+  # running the script again afterwards picks up the downloaded cert.pem.
+  docker rm -f itt626-cf-login >/dev/null 2>&1 || true
+  docker run -d --name itt626-cf-login -u "$(id -u):$(id -g)" -e HOME=/cf \
+    -v "$PWD/$dir:/cf/.cloudflared" cloudflare/cloudflared:latest tunnel login >/dev/null
+  url=""
+  for _ in $(seq 1 30); do
+    url=$(docker logs itt626-cf-login 2>&1 | grep -o 'https://dash.cloudflare.com/argotunnel[^ ]*' | head -n 1 || true)
+    [ -n "$url" ] && break
+    sleep 1
+  done
+  echo "Open this link, sign in to Cloudflare, choose $domain and click Authorize:"
+  echo "$url"
+  echo "Waiting for the authorization (up to 10 minutes)..."
+  for _ in $(seq 1 300); do
+    [ -f "$dir/cert.pem" ] && break
+    sleep 2
+  done
+  docker rm -f itt626-cf-login >/dev/null 2>&1 || true
+  if [ ! -f "$dir/cert.pem" ]; then
+    echo "No authorization arrived. Run ./deploy/tunnel-setup.sh again for a new link."
+    exit 1
+  fi
 fi
 
 if ! ls "$dir"/*.json >/dev/null 2>&1; then

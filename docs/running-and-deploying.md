@@ -1,6 +1,6 @@
 # Running locally and deploying
 
-Part 1 shows how to start the app on your own computer. Part 1b does the same with Docker, in one command. **Part 3 puts it online with Docker, HTTPS and your own domain: this is the way the hosted copy runs.** Part 2 shows the same without Docker (Nginx, Supervisor, cron), for reference.
+Part 1 shows how to start the app on your own computer. Part 1b does the same with Docker, in one command. **Part 3 puts it online on a server with Docker, HTTPS and your own domain; Part 4 does the same from your own computer through Cloudflare Tunnel, with no server.** Part 2 shows the same without Docker (Nginx, Supervisor, cron), for reference.
 
 ## What has to run
 
@@ -508,3 +508,51 @@ Anyone who knows `demo-password` can sign in, so after the assessment set `ALLOW
 - **Build stops with "killed":** the server ran out of memory. Check that `server-setup.sh` added swap (`swapon --show`).
 - **Signed in, but every page says "Unauthenticated":** `APP_DOMAIN` in `.env` does not match the address in the browser (with or without `www`).
 - **No emails:** check `MAIL_*` in `.env` and `docker compose -f compose.prod.yaml logs queue`.
+
+---
+
+## Part 4: Online from your own computer (Cloudflare Tunnel)
+
+No server and no open ports: the app runs in Docker on your computer, and the `cloudflared` container keeps an outgoing connection to Cloudflare. Cloudflare serves `https://your-domain` and passes each request down that connection. Free, no credit card. The site is online **only while the computer is on and Docker is running**.
+
+```
+Browser ──HTTPS──▶ Cloudflare ◀══ tunnel (outgoing) ══ cloudflared ──▶ app ──▶ MariaDB
+```
+
+### 1. Put your domain on Cloudflare (once)
+
+1. Create a free account at <https://dash.cloudflare.com> and choose **Add a domain**. Pick the **Free** plan.
+2. Cloudflare shows two **nameservers** (like `ada.ns.cloudflare.com`). At your domain provider (get.tech, Namecheap…), replace the domain's nameservers with these two.
+3. Wait until Cloudflare marks the domain **Active** (minutes to a few hours; it emails you).
+
+### 2. A separate online copy
+
+Keep it apart from your development folder, so `composer dev` and the online copy never share a `.env` or database:
+
+```bash
+git clone https://github.com/syardnl/ITT626.git ~/itt626-online
+cd ~/itt626-online
+cp .env.production.example .env
+nano .env        # APP_DOMAIN, Gmail, Gemini key; ALLOW_DEMO_DATA=true for a presentation
+```
+
+### 3. Connect the tunnel (once)
+
+```bash
+./deploy/tunnel-setup.sh
+```
+
+It prints a link: open it, sign in to Cloudflare and choose your domain. The script then creates the tunnel `itt626`, points the domain at it and turns the tunnel on in `.env` (`COMPOSE_FILE=…`). The tunnel's credentials stay in `deploy/cloudflared/`, outside Git and the image.
+
+### 4. Start
+
+```bash
+./deploy/deploy.sh
+docker compose exec app composer demo        # only for demo data (ALLOW_DEMO_DATA=true)
+```
+
+Open `https://your-domain`. Because `COMPOSE_FILE` is in `.env`, plain `docker compose …` commands (`ps`, `logs -f app`, `down`) work in this folder; the table in Part 3 applies without `-f compose.prod.yaml`.
+
+After a restart of the computer, start Docker Desktop: the containers come back by themselves (`restart: unless-stopped`).
+
+If `mariadb` stays *unhealthy* on the very first start and its log shows `certificate is not yet valid`, Docker's clock jumped during setup. While the database is still empty, start it again from scratch: `docker compose rm -sf mariadb && docker volume rm itt626_db-data && ./deploy/deploy.sh`.

@@ -554,3 +554,5 @@ docker compose exec app composer demo        # only for demo data (ALLOW_DEMO_DA
 Open `https://your-domain`. Because `COMPOSE_FILE` is in `.env`, plain `docker compose …` commands (`ps`, `logs -f app`, `down`) work in this folder; the table in Part 3 applies without `-f compose.prod.yaml`.
 
 After a restart of the computer, start Docker Desktop: the containers come back by themselves (`restart: unless-stopped`).
+
+If `mariadb` stays *unhealthy* on the very first start and its log shows `certificate is not yet valid`, Docker's clock jumped during setup. While the database is still empty, start it again from scratch: `docker compose rm -sf mariadb && docker volume rm itt626_db-data && ./deploy/deploy.sh`.

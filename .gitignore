@@ -2,6 +2,7 @@
 .DS_Store
 .env
 .env.backup*
+/deploy/cloudflared/
 .env.production
 .phpactor.json
 .phpunit.result.cache

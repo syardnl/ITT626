@@ -1,0 +1,21 @@
+# Cloudflare Tunnel instead of Caddy, on top of compose.prod.yaml. For a computer that
+# does not open ports 80/443 to the internet, such as a laptop.
+#   Turn on in .env:  COMPOSE_FILE=compose.prod.yaml:compose.tunnel.yaml
+#   One-time setup:   ./deploy/tunnel-setup.sh
+# Cloudflare serves https://APP_DOMAIN and passes requests down an outgoing connection
+# from the cloudflared container to the app. The tunnel's credentials are in
+# deploy/cloudflared/ (not in Git). Guide: docs/running-and-deploying.md, Part 4.
+
+services:
+  caddy:
+    profiles: ["caddy"]                 # not started: Cloudflare does HTTPS
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./deploy/cloudflared:/etc/cloudflared:ro
+    depends_on:
+      app:
+        condition: service_healthy

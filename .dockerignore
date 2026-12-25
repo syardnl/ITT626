@@ -3,6 +3,7 @@
 .env
 .env.*
 !.env.example
+deploy/cloudflared
 node_modules
 vendor
 public/build

@@ -20,6 +20,7 @@ export interface Account {
     role: Role;
     resident_type: 'owner' | 'tenant' | 'student' | null;
     unit: { id: number; code: string; name: string } | null;
+    avatar_url: string | null;
 }
 
 /** The API error envelope: {"message": ..., "errors": {...}} (design §8). */

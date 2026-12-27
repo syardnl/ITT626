@@ -6,6 +6,7 @@ interface AuthState {
     loading: boolean;
     signIn: (email: string, password: string) => Promise<Account>;
     signOut: () => Promise<void>;
+        setAccount: (account: Account) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -43,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
-    return <AuthContext.Provider value={{ account, loading, signIn, signOut }}>{children}</AuthContext.Provider>;
+        return <AuthContext.Provider value={{ account, loading, signIn, signOut, setAccount }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {

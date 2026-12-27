@@ -104,9 +104,13 @@ export function initialsOf(name: string): string {
 const avatarTones = ['bg-brand-200 text-brand-900', 'bg-lime/60 text-ink-900', 'bg-sun/50 text-ink-900', 'bg-brand-100 text-brand-900'];
 
 /** A rounded square with initials; the tone follows the name so a person keeps one colour. */
-export function Avatar({ name, size = 'md', className = '' }: { name: string; size?: 'md' | 'lg' | 'xl'; className?: string }) {
+export function Avatar({ name, src, size = 'md', className = '' }: { name: string; src?: string | null; size?: 'md' | 'lg' | 'xl'; className?: string }) {
     const tone = avatarTones[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % avatarTones.length];
     const box = size === 'xl' ? 'size-24 rounded-3xl text-3xl' : size === 'lg' ? 'size-12 rounded-xl text-base' : 'size-10 rounded-[10px] text-sm';
+
+    if (src) {
+        return <img src={src} alt="" aria-hidden="true" className={`shrink-0 object-cover ${box} ${className}`} />;
+    }
 
     return (
         <span aria-hidden="true" className={`flex shrink-0 items-center justify-center font-semibold ${box} ${size === 'xl' ? 'bg-ink-900 text-white' : tone} ${className}`}>
@@ -115,16 +119,17 @@ export function Avatar({ name, size = 'md', className = '' }: { name: string; si
     );
 }
 
-export function Person({ name, detail }: { name: string; detail?: ReactNode }) {
+export function Person({ name, detail, src }: { name: string; detail?: ReactNode; src?: string | null }) {
     return (
         <span className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={name} />
+            <Avatar name={name} src={src} />
             <span className="min-w-0">
                 <span className="block truncate text-[15px] text-ink-900">{name}</span>
                 {detail && <span className="block truncate text-xs text-ink-500">{detail}</span>}
             </span>
         </span>
     );
+
 }
 
 /** Title, a big light number and a tag in the corner. */

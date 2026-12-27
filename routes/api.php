@@ -28,7 +28,7 @@ use App\Http\Controllers\Api\ReportExportController;
 use App\Http\Controllers\Api\TechnicianController;
 use App\Http\Controllers\Api\TechnicianTaskController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\AvatarController;
 /*
 | /api/v1 — deny by default: every route behind `auth:sanctum` must also
 | declare, through the `role` middleware, which roles may call it
@@ -43,6 +43,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::middleware('role:resident,manager,technician,administrator')->group(function () {
         Route::post('/auth/logout', [SessionController::class, 'destroy']);
         Route::get('/me', MeController::class);
+                Route::get('/me/avatar', [AvatarController::class, 'show']);
+        Route::post('/me/avatar', [AvatarController::class, 'store']);
+        Route::delete('/me/avatar', [AvatarController::class, 'destroy']);
         Route::get('/locations', LocationTreeController::class);
         Route::get('/categories', CategoryController::class);
         Route::get('/complaints', [ComplaintController::class, 'index']);

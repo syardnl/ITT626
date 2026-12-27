@@ -17,6 +17,7 @@ class AdminUserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role()?->value,
             'resident_type' => $this->resident_type?->value,
+            'avatar_url' => $this->avatar_path ? '/api/v1/admin/users/'.$this->id.'/avatar?v='.md5($this->avatar_path) : null,
             'unit' => $this->unit ? [
                 'id' => $this->unit->id,
                 'code' => $this->unit->code,

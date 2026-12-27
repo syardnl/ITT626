@@ -201,7 +201,7 @@ export const availabilityLabel: Record<Availability, string> = {
 /** A Technician profile as /technicians returns it. */
 export interface Technician {
     id: number;
-    user: { id: number; name: string; email: string; active: boolean };
+    user: { id: number; name: string; email: string; active: boolean; avatar_url: string | null };
     type: TechnicianType;
     company_name: string | null;
     skills: { id: number; name: string; active: boolean }[];

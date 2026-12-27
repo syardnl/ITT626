@@ -46,6 +46,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/me/avatar', [AvatarController::class, 'show']);
         Route::post('/me/avatar', [AvatarController::class, 'store']);
         Route::delete('/me/avatar', [AvatarController::class, 'destroy']);
+        Route::get('/users/{user}/avatar', [AvatarController::class, 'showUser'])->whereNumber('user');
         Route::get('/locations', LocationTreeController::class);
         Route::get('/categories', CategoryController::class);
         Route::get('/complaints', [ComplaintController::class, 'index']);

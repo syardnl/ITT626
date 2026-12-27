@@ -22,7 +22,7 @@ export function MyProfilePage() {
     return (
         <section className="space-y-4">
             <header className="bg-wash flex flex-wrap items-center gap-6 rounded-xl p-6 md:p-8">
-                <Avatar name={account?.name ?? '?'} size="xl" />
+                <Avatar name={account?.name ?? '?'} src={account?.avatar_url} size="xl" />
                 <div className="min-w-0">
                     <h1 className="text-3xl font-light tracking-tight md:text-[38px] md:leading-tight">{account?.name}</h1>
                     <p className="mt-1 text-[15px] text-ink-700">

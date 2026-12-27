@@ -60,6 +60,19 @@ class AvatarController extends Controller
         return Storage::disk('avatars')->response($user->avatar_path);
     }
 
+    /**
+     * Any user's photo for the management office (Managers and Administrators), or your own.
+     * Residents and Technicians cannot see other people's photos (403).
+     */
+    public function showUser(Request $request, User $user): StreamedResponse
+    {
+        $viewer = $request->user();
+        abort_unless($viewer->isOffice() || $viewer->is($user), 403);
+        abort_unless($user->avatar_path && Storage::disk('avatars')->exists($user->avatar_path), 404);
+
+        return Storage::disk('avatars')->response($user->avatar_path);
+    }
+
     /** Remove the photo and go back to initials. */
     public function destroy(Request $request): AccountResource
     {

@@ -154,6 +154,7 @@ export function TechniciansPage() {
                                                 <span className="flex w-full items-start justify-between gap-3">
                                                     <Person
                                                         name={technician.user.name}
+                                                        src={technician.user.avatar_url}
                                                         detail={`${technicianTypeLabel[technician.type]}${technician.company_name ? ` · ${technician.company_name}` : ''}`}
                                                     />
                                                     <AvailabilityBadge availability={technician.availability} />

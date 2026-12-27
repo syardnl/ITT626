@@ -18,6 +18,8 @@ class TechnicianResource extends JsonResource
                 'name' => $this->user->name,
                 'email' => $this->user->email,
                 'active' => $this->user->active,
+                'avatar_url' => $this->user->avatar_path
+                    ? '/api/v1/users/'.$this->user->id.'/avatar?v='.md5($this->user->avatar_path) : null,
             ],
             'type' => $this->type->value,
             'company_name' => $this->company_name,

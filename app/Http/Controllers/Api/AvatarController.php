@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AccountResource;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,6 +50,14 @@ class AvatarController extends Controller
         abort_unless($path && Storage::disk('avatars')->exists($path), 404);
 
         return Storage::disk('avatars')->response($path);
+    }
+
+    /** Administrator: send any user's photo (route model binding gives the User from {user}). */
+    public function showFor(User $user): StreamedResponse
+    {
+        abort_unless($user->avatar_path && Storage::disk('avatars')->exists($user->avatar_path), 404);
+
+        return Storage::disk('avatars')->response($user->avatar_path);
     }
 
     /** Remove the photo and go back to initials. */

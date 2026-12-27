@@ -159,7 +159,7 @@ export function AccountsPage() {
                                             const isSelected = selected !== 'new' && selected?.id === user.id;
                                             return (
                                                 <tr key={user.id} className={`${table.row} ${isSelected ? 'bg-brand-100' : 'hover:bg-white'}`}>
-                                                    <td className={table.td}><Person name={user.name} detail={user.email} /></td>
+                                                    <td className={table.td}><Person name={user.name} detail={user.email} src={user.avatar_url} /></td>
                                                     <td className={table.td}>{roleLabel[user.role]}</td>
                                                     <td className={`${table.td} text-ink-600`}>
                                                         {user.unit ? `${user.unit.code}${user.resident_type ? ` · ${residentTypeLabel[user.resident_type]}` : ''}` : '—'}

@@ -176,6 +176,7 @@ export interface AdminUser {
     email: string;
     role: Role;
     resident_type: ResidentType | null;
+    avatar_url: string | null;
     unit: { id: number; code: string; name: string } | null;
     active: boolean;
     /** False while the set-password link is still outstanding. */

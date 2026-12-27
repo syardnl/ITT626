@@ -43,7 +43,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::middleware('role:resident,manager,technician,administrator')->group(function () {
         Route::post('/auth/logout', [SessionController::class, 'destroy']);
         Route::get('/me', MeController::class);
-                Route::get('/me/avatar', [AvatarController::class, 'show']);
+        Route::get('/me/avatar', [AvatarController::class, 'show']);
         Route::post('/me/avatar', [AvatarController::class, 'store']);
         Route::delete('/me/avatar', [AvatarController::class, 'destroy']);
         Route::get('/locations', LocationTreeController::class);
@@ -107,6 +107,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::middleware('role:administrator')->prefix('admin')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index']);
         Route::get('/users', [AdminUserController::class, 'index']);
+        Route::get('/users/{user}/avatar', [AvatarController::class, 'showFor'])->whereNumber('user');
         Route::post('/users', [AdminUserController::class, 'store']);
         Route::patch('/users/{user}', [AdminUserController::class, 'update']);
         Route::post('/users/{user}/resend-invite', [AdminUserController::class, 'resendInvite']);

@@ -54,6 +54,16 @@ return [
             'throw' => true,
             'report' => false,
         ],
+                // Profile photos: private, served only through GET /api/v1/me/avatar.
+        
+        // Profile photos: private, served only through GET /api/v1/me/avatar.
+        'avatars' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/avatars'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
 
         'public' => [
             'driver' => 'local',

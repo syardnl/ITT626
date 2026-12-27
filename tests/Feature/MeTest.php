@@ -29,6 +29,7 @@ it('tells a Resident who they are, their Resident Type and the Unit they are lin
             'email' => 'rina@example.test',
             'role' => 'resident',
             'resident_type' => 'tenant',
+            'avatar_url' => null,
             'unit' => ['id' => $unit->id, 'code' => 'A-01-01', 'name' => 'Unit A-01-01'],
         ]]);
 });

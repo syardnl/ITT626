@@ -6,7 +6,7 @@ import {
 import { Navigate, NavLink, Outlet } from 'react-router';
 import { NotificationBell } from '../components/NotificationBell';
 import { DarkCallout, Person } from '../components/ui';
-import { api, propertyTimeZone, roleLabel, type Account, type Role, type TechnicianTaskGroups } from '../lib/api';
+import { api, propertyTimeZone, roleLabel, toApiError, type Account, type Role, type TechnicianTaskGroups } from '../lib/api';
 import { landingPath, useAuth } from '../lib/auth';
 
 interface NavItem { to: string; label: string; icon: LucideIcon }
@@ -70,7 +70,8 @@ export function RoleShell({ role }: { role: Role }) {
                     </nav>
                     <div className="mt-auto flex flex-col gap-3 px-1.5">
                         <p className="text-[13px] text-ink-500">Signed in</p>
-                        <Person name={account.name} detail={personDetail(account)} />
+                        <Person name={account.name} detail={personDetail(account)} src={account.avatar_url} />
+<AvatarPicker />
                     </div>
                 </div>
                 <RoleCallout role={role} />
@@ -234,5 +235,53 @@ function today(): string {
 
 function FullPage({ children }: { children: ReactNode }) {
     return <div className="bg-page flex min-h-screen items-center justify-center text-ink-600">{children}</div>;
+}
+/** Change or remove the signed-in user's profile photo. */
+function AvatarPicker() {
+    const { account, setAccount } = useAuth();
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    async function upload(file: File) {
+        const form = new FormData();
+        form.append('photo', file);
+        setBusy(true);
+        setError(null);
+        try {
+            const res = await api.post<{ data: Account }>('/me/avatar', form);
+            setAccount(res.data.data);
+        } catch (e) {
+            const err = toApiError(e);
+            setError(err.errors.photo?.[0] ?? err.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function remove() {
+        setBusy(true);
+        try {
+            const res = await api.delete<{ data: Account }>('/me/avatar');
+            setAccount(res.data.data);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+            <label className="cursor-pointer text-brand-600 underline">
+                {busy ? 'Uploading…' : 'Change photo'}
+                <input
+                    type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy}
+                    onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file); e.target.value = ''; }}
+                />
+            </label>
+            {account?.avatar_url && (
+                <button type="button" onClick={() => void remove()} className="text-ink-600 underline">Remove</button>
+            )}
+            {error && <p className="w-full text-red-700">{error}</p>}
+        </div>
+    );
 }
 
